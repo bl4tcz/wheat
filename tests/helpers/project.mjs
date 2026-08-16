@@ -28,6 +28,10 @@ export function readHtml() {
   return readFileSync(join(ROOT, 'index.html'), 'utf8');
 }
 
+export function readCss() {
+  return readFileSync(join(ROOT, 'src', 'style', 'hud.css'), 'utf8');
+}
+
 export function readJson(name) {
   return JSON.parse(readFileSync(join(ROOT, name), 'utf8'));
 }

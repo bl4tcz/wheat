@@ -58,38 +58,45 @@ npm run dev
 | `npm run check` | lint + contratos + build ← **la puerta** |
 | `npm run check:full` | lo anterior + prueba de humo en navegador |
 
-`npm run smoke` deja una captura en `artifacts/smoke.png`. Míralas: es la forma
-más rápida de ver si un cambio visual salió como esperabas.
+`npm run smoke` juega los primeros minutos en un Chrome de verdad (arranca,
+salta el tutorial, cierra la carta del Rey, ara una parcela, compra y coloca
+una cosechadora, la desarma) y deja una captura en `artifacts/smoke.png`.
+Míralas: es la forma más rápida de ver si un cambio visual salió como
+esperabas. No descarga navegadores: usa el Chrome o el Edge ya instalados.
 
 ---
 
 ## 4. Mapa del repositorio
 
 ```
-index.html          HUD, modales y TODO el CSS. El juego los maneja por id.
+index.html          sólo el esqueleto del HUD y los modales. El juego los
+                    maneja por id.
 src/
   main.js           entrada: carga assets opcionales y arranca
-  game.js           bucle, jugabilidad, cámara, HUD, catálogo, cuotas
+  game.js           bucle, estado de la partida y cómo se conectan los sistemas
+  config.js         CFG: precios, ritmos y tamaños del mundo
   assets.js         GLTF y texturas opcionales; si faltan, respaldo procedural
   audio.js          música generativa y efectos (WebAudio)
   harness.js        window.__harness: diagnóstico para tools/smoke.mjs
-  style/            STYLE (todos los números visuales) y PALETTE (colores)
+  style/            STYLE (números visuales), PALETTE (colores), hud.css
   render/           renderer pixelado, posprocesado, gradiente toon
   materials/        material toon compartido
   lighting/         rig nocturno y antorchas
-  sky/              cielo, estrellas, luna, estrellas fugaces
-  world/            terreno, granja, casa, aldea, castillo, vegetación,
-                    animales, bichos con nombre, colisiones, ruido con semilla
+  sky/              cielo, estrellas, luna, estrellas fugaces, nubes
+  world/            terreno, granja, paisaje, edificios, vegetación, animales,
+                    bichos con nombre, colisiones, ruido con semilla
+  game/             reglas: máquinas, apuntado, tarifas de mejoras, textos
+  view/             viewmodel (la mano y las herramientas)
   art/              dibujo procedural de pixel art sobre canvas
-  vfx/              sprites 2D de partículas y luciérnagas
-  ui/               tutorial
+  vfx/              partículas 2D, luciérnagas, humo
+  ui/               iconos, HUD, marcadores, paneles, taller, tutorial
 tests/              contratos verificables (node --test)
 tools/              verify, smoke, servidor estático, localizador de navegador
 docs/architecture.md  cómo encaja cada sistema, con detalle
 ```
 
 Regla de sitio: **lo nuevo va en un módulo nuevo** dentro de la carpeta que le
-toca. `src/game.js` está congelado en tamaño (ver §7) — no crece más.
+toca. `game.js` sólo conecta sistemas; no es donde se escriben.
 
 ---
 
@@ -107,6 +114,10 @@ perfectamente y rompe el juego en silencio. → `tests/dom-contract.test.mjs`
 
 **Los modales van fuera de `#hud`.** `#hud` tiene `pointer-events:none`; un
 botón dentro no recibe clics y no da ningún aviso.
+
+**Sólo hay una ventana abierta a la vez** y todas paran la partida. Quien las
+abre y cierra es `src/ui/panels.js`, que lleva la cuenta: si dos se pisan, el
+jugador se queda sin control y sin entender por qué.
 
 **Los números visuales viven en `src/style/settings.js`** y los colores en
 `palette.js`. Nadie define su propio FOV ni su propio tamaño de sombra. Leer
@@ -169,9 +180,9 @@ así se queda. Herramientas de desarrollo, las justas.
 
 - Archivos en minúsculas con guiones: `animal-herd.js`, no `AnimalHerd.js`.
   Un módulo, una responsabilidad, un `export` principal.
-- **Techo de 260 líneas por módulo.** `src/game.js` es anterior a la regla: no
-  se le pide encoger, pero **no puede crecer** (la prueba lo vigila). Lo que
-  haya que añadir sale a un módulo nuevo.
+- **Techo de 300 líneas por archivo, sin excepciones** — código, HTML y CSS.
+  Hay una prueba que lo vigila. Si un cambio no cabe, lo que toca es partir el
+  archivo, no subir el techo.
 - Los comentarios explican **por qué**, no qué. Si algo parece raro y tiene un
   motivo, ese motivo va escrito: es la única defensa contra que el siguiente lo
   "arregle".

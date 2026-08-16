@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { STYLE } from '../src/style/settings.js';
-import { ROOT, readHtml, sourceFiles, stripNoise } from './helpers/project.mjs';
+import { ROOT, readCss, sourceFiles, stripNoise } from './helpers/project.mjs';
 
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 
@@ -31,7 +31,7 @@ test('el renderer mantiene el aspecto retro', () => {
 });
 
 test('el canvas se escala por vecino más cercano', () => {
-  assert.match(readHtml(), /image-rendering\s*:\s*pixelated/, 'sin esto el upscale sale borroso');
+  assert.match(readCss(), /image-rendering\s*:\s*pixelated/, 'sin esto el upscale sale borroso');
 });
 
 /* --- presupuesto de luces --------------------------------------------- */

@@ -16,9 +16,14 @@ en el repositorio a propósito: cada slot que falta se queda en `null` y el jueg
 usa su modelo procedural. Por eso `main.js` arranca el juego tanto si la carga
 va bien como si falla.
 
-`init()` (en `game.js`) monta escena, cámara, renderer, luces, terreno, granja,
-casa, aldea, castillo, vegetación, animales y HUD; publica
+`init()` (en `game.js`) monta escena, cámara, renderer, luces y terreno, y luego
+va pidiendo su parte a cada sistema: `createFarm`, `createScenery`,
+`createMachines`, `createAiming`, `createStatus`, `createPanels`. Publica
 `window.__harness` y entra en el bucle.
+
+`game.js` no construye nada por su cuenta: sostiene el estado de la partida
+(oro, edad, mejoras, entrega en curso) y decide en qué orden se llaman los
+sistemas. Todo lo demás vive en su módulo, y por eso cabe en 300 líneas.
 
 ## El bucle
 
@@ -69,9 +74,10 @@ partida.
   máscara de "llanura" aplana la granja, el patio de la casa, el camino y la
   aldea — el relieve es paisaje, no obstáculo. `terrain.heightAt(x,z)` es la
   fuente de verdad para posar cualquier cosa en el suelo.
-- **Granja**: rejilla de `CFG.grid × CFG.grid` parcelas de `CFG.tile` metros.
-  Anillos concéntricos de dureza creciente: cuanto más lejos del centro, más
-  cuesta arar.
+- **Granja** (`world/farm.js`): rejilla de `CFG.grid × CFG.grid` parcelas de
+  `CFG.tile` metros, con el estado de cada una y su mata de trigo. Anillos
+  concéntricos de dureza creciente: cuanto más lejos del centro, más cuesta
+  arar. `worldXZ(i,j)` traduce índice de parcela a coordenadas del mundo.
 - **Edificios** (`world/cottage*.js`, `homestead`, `village`, `castle`):
   arquitectura de entramado de madera al estilo de la Colonia Tovar, a escala
   real respecto al jugador. Las casas lejanas usan un nivel de detalle
@@ -95,19 +101,34 @@ y evita el error de multiplicar textura oscura por color oscuro y obtener negro.
 `addOutline()` añade el contorno negro de un píxel que separa las figuras del
 fondo nocturno.
 
+## Máquinas y trabajo
+
+`game/machines.js` lleva la vida de cada máquina: colocarla (con su colisión, su
+humo y su luz de horno), quitarla (devolviendo el oro), simular un tic y animar
+lo que gira. Todas sacan y dejan en el mismo depósito, así que no hay que
+conectar nada entre ellas: la cinta del molino a la panadería es decorativa.
+
+`game/aiming.js` lanza un rayo desde el centro de la pantalla cada cuadro y de
+ahí sale todo lo que el jugador ve: el cursor, el texto de acción, la
+herramienta en la mano y los cuadros resaltados. `game/rates.js` reúne, como
+funciones puras, todo lo que las mejoras cambian.
+
 ## Interfaz
 
-Todo el HUD y los modales están en `index.html` con su CSS; `game.js` los maneja
-por `id`. Pixel art rígido: `Press Start 2P` y `VT323`, sin suavizado de fuente,
-sin radios, bordes negros gruesos y sombras sin desenfoque.
+El esqueleto del HUD está en `index.html` y los estilos en `src/style/hud.css`;
+`game.js` lo maneja por `id`. Pixel art rígido: `Press Start 2P` y `VT323`, sin
+suavizado de fuente, sin radios, bordes negros gruesos y sombras sin desenfoque.
 
-Ventanas que se excluyen entre sí: portada, tutorial, carta del Rey, historia,
-elección de mejora y catálogo. Cada una pone `playing = false` y suelta el
-puntero; al cerrarse llaman a `lockPlay()`. La carta reintenta abrirse si pilla
-otra ventana abierta, para no pisarse con ella.
-
-`src/ui/tutorial.js` recorre cinco partes del HUD, las enmarca y las explica.
-Vive **fuera** de `#hud` porque `#hud` no recibe clics.
+- `ui/hud.js` — avisos, números que suben, cursor, texto de acción y ficha de
+  máquina. No sabe nada del estado de la partida.
+- `ui/status.js` — marcadores permanentes: oro, años de vida, herencia y la
+  barra de la entrega al Rey.
+- `ui/panels.js` — portada, tutorial, taller, carta del Rey, relato y elección
+  de mejora. Sólo puede haber una abierta a la vez y todas paran la partida;
+  este módulo lleva la cuenta. La carta reintenta abrirse si pilla otra
+  ventana abierta, para no pisarse con ella.
+- `ui/tutorial.js` recorre cinco partes del HUD, las enmarca y las explica. Vive
+  **fuera** de `#hud` porque `#hud` no recibe clics.
 
 ## Audio
 
@@ -122,6 +143,8 @@ navegadores.
   draw calls, triángulos, objetos, luces y estado de partida. Envuelve
   `renderer.render` para contar sólo la pasada de la escena: los pases de
   posprocesado pisan los contadores de Three y darían "1 draw call".
+  También expone `debug.addCoins()` y `debug.focusFarm()`, atajos para que la
+  prueba llegue en segundos a partes que jugando costarían minutos.
 - `tools/smoke.mjs` — sirve `dist/`, abre Chrome (o Edge) ya instalado con
   `playwright-core`, juega los primeros pasos y guarda `artifacts/smoke.png`.
 - `tools/verify.mjs` — encadena todo detrás de `npm run check`.

@@ -32,10 +32,13 @@ function sceneInfo(scene) {
   return { objects, lights };
 }
 
-export function exposeHarness({ renderer, scene, state }) {
+export function exposeHarness({ renderer, scene, state, debug }) {
   const drawn = watchRender(renderer, scene);
   window.__harness = {
     version: 1,
     snapshot: () => ({ ...drawn, ...sceneInfo(scene), ...state() }),
+    /* Atajos para que la prueba de humo llegue a partes del juego que, jugando
+       de verdad, tardarían minutos (comprar la primera máquina, por ejemplo). */
+    debug,
   };
 }

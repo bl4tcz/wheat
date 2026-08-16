@@ -1,22 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, readHtml, reachableFrom, rel, sourceFiles } from './helpers/project.mjs';
 
 const files = sourceFiles();
 const lines = (code) => code.split('\n').length;
 
-/* Techo por archivo. game.js viene de antes de esta regla: no se le exige que
-   encoja, pero sí que no crezca. Lo que haya que añadir va en un módulo nuevo
-   de src/<área>/, que es lo que hace el resto del código. */
-const MAX_LINES = 260;
-const LEGACY = { 'src/game.js': 729 };
+/* El HTML y el CSS cuentan igual que el código: el HUD vive ahí. */
+const ownedAssets = () => ['index.html', 'src/style/hud.css']
+  .map((path) => ({ path, code: readFileSync(join(ROOT, path), 'utf8') }));
 
-test('ningún módulo pasa del techo de líneas', () => {
-  const tooLong = files
-    .filter((file) => lines(file.code) > (LEGACY[file.path] ?? MAX_LINES))
-    .map((file) => `${file.path}: ${lines(file.code)} líneas (techo ${LEGACY[file.path] ?? MAX_LINES})`);
-  assert.deepEqual(tooLong, [], `módulos demasiado largos, extrae parte a src/<área>/:\n  ${tooLong.join('\n  ')}`);
+/* Techo por archivo, sin excepciones: ningún archivo del proyecto pasa de 300
+   líneas. Lo que no quepa sale a un módulo nuevo de src/<área>/. Un archivo de
+   700 líneas no lo lee nadie entero, y el que lo edita a ciegas rompe cosas. */
+const MAX_LINES = 300;
+
+test('ningún archivo del proyecto pasa de 300 líneas', () => {
+  const tooLong = [...files, ...ownedAssets()]
+    .filter((file) => lines(file.code) > MAX_LINES)
+    .map((file) => `${file.path}: ${lines(file.code)} líneas`);
+  assert.deepEqual(tooLong, [], `archivos demasiado largos, parte en módulos:\n  ${tooLong.join('\n  ')}`);
 });
 
 test('los nombres de archivo van en minúsculas con guiones', () => {

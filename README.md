@@ -21,24 +21,36 @@ Build de producción:
 npm run build      # genera /dist
 npm run preview    # sirve /dist para probar
 ```
+Antes de dar un cambio por bueno:
+```bash
+npm run check      # lint + contratos + build
+npm run check:full # además, prueba el juego en un Chrome de verdad
+```
 
 ## Estructura
 ```
 legado-del-viejo/
-├─ index.html            HUD + interfaz (DOM) y estilos
+├─ AGENTS.md             reglas del proyecto (léelo antes de tocar nada)
+├─ index.html            esqueleto del HUD (los estilos, en src/style/hud.css)
 ├─ src/
 │  ├─ main.js            entrada: carga assets y arranca
-│  ├─ game.js            juego completo (escena, loop, jugabilidad)
+│  ├─ game.js            bucle, estado de partida y unión de los sistemas
+│  ├─ config.js          CFG: precios, ritmos y tamaños del mundo
 │  ├─ assets.js          AssetManager: GLTF + texturas (con respaldo procedural)
 │  ├─ audio.js           AudioManager: música (archivo o generativa) + SFX
-│  ├─ style/             STYLE (ajustes visuales) y PALETTE (colores)
+│  ├─ style/             STYLE (ajustes visuales), PALETTE (colores), hud.css
 │  ├─ render/            renderer pixelado, posprocesado (bloom + grading)
 │  ├─ materials/         material toon compartido
-│  ├─ textures/          filtrado Nearest para texturas de pixel art
-│  ├─ sky/               cielo nocturno en bandas y estrellas
+│  ├─ sky/               cielo nocturno, estrellas, luna, nubes
 │  ├─ lighting/          rig nocturno y antorchas
-│  ├─ vfx/               sprites 2D de partículas (billboard, 12 fps)
-│  └─ config (CFG dentro de game.js)   valores de jugabilidad
+│  ├─ world/             terreno, granja, paisaje, edificios, animales
+│  ├─ game/              reglas: máquinas, apuntado, tarifas, textos
+│  ├─ view/              viewmodel (la mano y las herramientas)
+│  ├─ art/               dibujo procedural de pixel art
+│  ├─ ui/                HUD, marcadores, paneles, tutorial
+│  └─ vfx/               sprites 2D de partículas (billboard, 12 fps)
+├─ tests/                contratos verificables (npm test)
+├─ tools/                verificación y prueba de humo en navegador
 ├─ public/assets/
 │  ├─ models/            .glb  (harvester, mill, bakery, house, cart, wheat)
 │  ├─ textures/          texturas PBR (opcional)

@@ -147,6 +147,89 @@ async function run() {
     return `${coins} de oro`;
   });
 
+  /* La carta es donde el Rey da el objetivo: si no llega o no se puede cerrar,
+     el jugador se queda sin saber qué hacer o directamente sin control. */
+  await step('la carta del Rey llega y se puede cerrar', async () => {
+    await page.waitForSelector('#letter.show', { timeout: 15_000 });
+    const goal = (await page.locator('#ltGoal').textContent()).trim();
+    await page.click('#ltClose');
+    await page.waitForFunction(() => !window.__harness.snapshot().letterOpen, null, { timeout: 5000 });
+    await page.waitForSelector('#boss.show', { timeout: 5000 });
+    return goal;
+  });
+
+  /* Sin poder apuntar al suelo no hay juego: es el gesto de todo el bucle. */
+  await step('el jugador puede mirar al suelo y apuntar a una parcela', async () => {
+    for (let i = 0; i < 12; i++) {
+      await page.mouse.move(640, 360 + i * 30);
+      if ((await snapshot()).aimingTile) return 'parcela bajo el punto de mira';
+      await page.waitForTimeout(120);
+    }
+    throw new Error('mirando abajo no se apunta a ninguna parcela');
+  });
+
+  /* Arar es la primera acción del juego y la que enseña el tutorial. */
+  await step('mantener el clic ara la parcela apuntada', async () => {
+    await page.evaluate(() => { window.__harness.debug.addCoins(200); window.__harness.debug.focusFarm(); });
+    await page.waitForTimeout(300);
+    const before = await snapshot();
+    if (before.aimingState !== 'untreated') throw new Error(`la parcela apuntada está "${before.aimingState}"`);
+    await page.mouse.down();
+    await page.waitForTimeout(500);
+    await page.mouse.up();
+    const after = await snapshot();
+    if (after.aimingState !== 'tilled') throw new Error(`tras arar sigue en "${after.aimingState}"`);
+    if (after.coins >= before.coins) throw new Error('arar no cobró nada');
+    return `arada por ${before.coins - after.coins} de oro`;
+  });
+
+  await step('se compra una máquina en el taller y se coloca en la granja', async () => {
+    await page.keyboard.press('Tab');
+    await page.waitForSelector('#catalog.show', { timeout: 5000 });
+    await page.click('#machShop .item');
+    await page.waitForFunction(() => window.__harness.snapshot().placing, null, { timeout: 5000 });
+    // el taller se cierra y el puntero vuelve a capturarse: sin eso el clic se ignora
+    await page.waitForFunction(() => window.__harness.snapshot().playing, null, { timeout: 5000 });
+    /* Con el puntero capturado, mover el ratón gira la cámara: por eso se
+       recoloca la vista y se pulsa sin desplazar. */
+    await page.evaluate(() => window.__harness.debug.focusFarm());
+    await page.waitForTimeout(200);
+    const before = await snapshot();
+    await page.mouse.down();
+    await page.waitForTimeout(120);
+    await page.mouse.up();
+    await page.waitForTimeout(400);
+    const after = await snapshot();
+    if (after.machines !== before.machines + 1) throw new Error('el clic no dejó la máquina puesta');
+    if (after.coins >= before.coins) throw new Error('la máquina no se cobró');
+    return `${after.machines} máquina puesta por ${before.coins - after.coins} de oro`;
+  });
+
+  /* La primera cosechadora dispara el relato que explica cómo funciona todo. */
+  await step('la primera cosechadora cuenta su historia y devuelve el control', async () => {
+    await page.waitForSelector('#story.show', { timeout: 5000 });
+    const title = (await page.locator('#stT').textContent()).trim();
+    await page.click('#stClose');
+    await page.waitForFunction(() => window.__harness.snapshot().playing, null, { timeout: 5000 });
+    return `"${title}"`;
+  });
+
+  await step('desarmar una máquina devuelve el oro', async () => {
+    await page.waitForFunction(() => window.__harness.snapshot().aimingMachine, null, { timeout: 5000 })
+      .catch(() => { throw new Error('la máquina recién puesta no queda bajo el punto de mira'); });
+    const before = await snapshot();
+    await page.mouse.down({ button: 'right' });
+    /* El progreso se acumula por cuadro, y con render por software el navegador
+       da pocos cuadros: se espera al resultado, no a un reloj. */
+    await page.waitForFunction((n) => window.__harness.snapshot().machines < n, before.machines, { timeout: 15_000 })
+      .catch(() => {});
+    await page.mouse.up({ button: 'right' });
+    const after = await snapshot();
+    if (after.machines !== before.machines - 1) throw new Error('mantener el clic derecho no la desarmó');
+    if (after.coins <= before.coins) throw new Error('no devolvió el oro');
+    return `devueltos ${after.coins - before.coins} de oro`;
+  });
+
   await step('Tab abre y cierra el taller', async () => {
     await page.keyboard.press('Tab');
     await page.waitForSelector('#catalog.show', { timeout: 5000 });
