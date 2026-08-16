@@ -20,7 +20,8 @@ function tryTrack(){
 
 /* =========================== AUDIO (generativo + reverb) =========================== */
 let AC,master,busRev,machineOsc,machineGain,muted=false,audioReady=false;
-let mus={timer:0,beat:0},birdTimer=4;
+const mus={timer:0,beat:0};
+let birdTimer=4;
 const SCALE=[0,2,4,5,7,9,11], PENTA=[0,2,4,7,9], PROG=[0,4,5,3];
 const BPM=70;
 function initAudio(){if(audioReady)return;try{

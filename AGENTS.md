@@ -213,37 +213,122 @@ así se queda. Herramientas de desarrollo, las justas.
 
 ---
 
-## 7. Convenciones de código
+## 7. Reglas de código
 
-- Archivos en minúsculas con guiones: `animal-herd.js`, no `AnimalHerd.js`.
-  Un módulo, una responsabilidad, un `export` principal.
-- **Techo de 300 líneas por archivo** — todo `src/`, `index.html`, el CSS y el
-  propio arnés (`tools/`). Hay una prueba que lo vigila. Si un cambio no cabe,
-  lo que toca es partir el archivo, no subir el techo.
-- Los comentarios explican **por qué**, no qué. Si algo parece raro y tiene un
-  motivo, ese motivo va escrito: es la única defensa contra que el siguiente lo
-  "arregle".
-- Nada de `console.log`, `debugger` ni `alert` en `src/`.
-- `game.js` está escrito en un estilo muy comprimido. Al editarlo, respétalo:
-  no lo reformatees entero, el diff se vuelve ilegible.
+Esto es la lista completa. Lo que no está aquí, no es regla: si tu forma de
+trabajar habitual dice otra cosa (escribir en inglés, 200 líneas por archivo,
+una clase por concepto), **manda este archivo**.
+
+### 7.1 Forma de un módulo
+
+- **Exporta por nombre. Nunca `export default`.** Así el mismo nombre se busca
+  igual en todo el repositorio. *(lo vigila el lint)*
+- **No hay clases.** El estado vive en el cierre de una fábrica: una función
+  `createAlgo(...)` que construye lo suyo y devuelve un objeto con lo que se
+  puede hacer desde fuera. Hay 35 así y ninguna clase. *(lo vigila el lint)*
+- **Un archivo, una responsabilidad.** Lo normal es un solo `export`; varios
+  sólo cuando son piezas de lo mismo (`art/building-art.js` exporta sus seis
+  texturas de edificio).
+- **Los argumentos van en un objeto de opciones** en cuanto pasan de dos:
+  `createTerrain(scene, {size, segments, flatness, carve, map, color})`, no
+  siete parámetros sueltos que hay que contar para leer una llamada.
+- **Nada de `async`/`await` ni promesas dentro del juego.** El único `await` del
+  proyecto está en `assets.js`, esperando a los modelos opcionales antes de
+  arrancar. El bucle es síncrono de principio a fin.
+- **`try/catch` sólo donde el navegador puede negarse**: pointer lock
+  (`game.js`) y el contexto de audio (`audio.js`). Son los tres únicos del
+  proyecto. No se usa para tapar errores propios: si algo falla, que se vea.
+
+### 7.2 Sistemas que se actualizan cada cuadro
+
+- Lo que sólo necesita saber qué hora es se apunta a `ambience` y expone
+  **`update(segundos, dt)`** — en ese orden. Es el contrato que comparten cielo,
+  luna, agua, luciérnagas y nubes; darle la vuelta hace que todo se mueva a
+  destiempo sin dar ningún error.
+- Los sistemas con más estado (ganado, bichos, aldea) se actualizan a mano desde
+  el bucle y cada uno tiene su firma.
+
+### 7.3 Nombres
+
+| Qué | Cómo | Ejemplo |
+| --- | --- | --- |
+| Archivos | minúsculas con guiones | `animal-herd.js` |
+| Funciones y variables | camelCase | `sweepCoverage` |
+| Constantes de módulo | MAYÚSCULAS con guión bajo | `FLEE_DISTANCE` |
+| Fábricas | `createAlgo` | `createMachines` |
+| Constructores de malla | `buildAlgo` / `makeAlgo` | `buildCottage` |
+| Tablas de datos exportadas | como ya se llaman | `CFG`, `STYLE`, `PALETTE` |
+
+*(el lint vigila camelCase; una prueba vigila los nombres de archivo)*
+
+### 7.4 Números y textos
+
+- **Ningún número mágico suelto.** Si es visual va a `style/settings.js`; si es
+  de juego, a `config.js`; si sólo lo usa un módulo, a una constante con nombre
+  en su cabecera.
+- **Ningún texto del jugador escrito donde caiga.** Van en
+  `game/definitions.js`, salvo los avisos cortos de una sola acción.
+- **En la interfaz se escribe como se habla.** Nada de "siega" ni "trilladora":
+  recoger, sembrar, arar, cosechadora. Si el jugador tiene que buscar una
+  palabra en el diccionario, la palabra está mal elegida.
+
+### 7.5 Comentarios
+
+- **En español, y explican el porqué.** El qué ya se lee en el código.
+- Si algo parece raro y tiene un motivo, ese motivo va escrito: es la única
+  defensa contra que el siguiente lo "arregle" y vuelva a romperlo. Casi todas
+  las trampas del §6 están escritas así en el código.
+- Nada de comentarios que repiten la línea de abajo, ni bloques de código
+  comentado: para eso está el historial de git.
+
+### 7.6 Lo que no se hace
+
+- `console.log`, `debugger`, `alert` *(lint y contratos)*
+- `var` *(lint)*; `let` sólo si de verdad se reasigna *(lint)*
+- `require()` / `module.exports`: módulos ES nativos, sin transpilar *(contratos)*
+- tabuladores; se indenta con dos espacios *(lint)*
+- dependencias nuevas en tiempo de ejecución: `three` es la única
+- pasar de **300 líneas** en cualquier archivo de `src/`, `index.html`, el CSS o
+  el propio arnés *(contratos)*. Si no cabe, se parte el archivo; el techo no se
+  sube.
+
+### 7.7 Y una excepción
+
+`game.js` está escrito en un estilo muy comprimido, de varias sentencias por
+línea. Es anterior al resto y se queda así: al editarlo, respétalo y no lo
+reformatees entero, o el diff se vuelve ilegible y no hay quien lo revise.
 
 ---
 
-## 8. Cómo verificar un cambio, según lo que tocaste
+## 8. Qué vigila cada comando
+
+Ninguna regla vale si nadie la comprueba. Este es el reparto real:
+
+| Vigila | Reglas |
+| --- | --- |
+| `npm run lint` | export por nombre · sin clases · sin `var` · `const` si no se reasigna · camelCase · sin tabuladores · sin `console.log`/`debugger`/`alert` · variables e imports muertos · `==` sospechosos |
+| `npm test` | ids y clases del HUD · pasos del tutorial · claves de `STYLE` y `PALETTE` · API de r128 · determinismo del mundo · orden del posprocesado · presupuesto de luces · filtrado de texturas · tablas de máquinas y mejoras · tarifas · imports (existencia y mayúsculas) · módulos huérfanos · nombres de archivo · techo de 300 líneas · módulos ES |
+| `npm run smoke` | que el juego arranque, dibuje y se deje jugar: tutorial, carta del Rey, arar, comprar, colocar, desarmar · techo de draw calls y de luces · suelo de cuadros por segundo · cero errores de JavaScript |
+| Nadie — queda en ti | que los comentarios expliquen el porqué · que los textos suenen a criollo · que los números vayan a `STYLE`/`CFG` · que cada archivo tenga una sola responsabilidad |
+
+Si añades una regla nueva, **añade también quién la vigila**. Una regla escrita
+sólo aquí se incumple en tres cambios; y si no se puede automatizar, ponla en la
+última fila para que nadie crea que hay una red que no existe.
+
+---
+
+## 9. Cómo verificar un cambio, según lo que tocaste
 
 | Tocaste… | Comprueba con |
 | --- | --- |
 | lógica, imports, ajustes | `npm run check` |
 | algo que se ve o se juega | `npm run check:full` y mira `artifacts/smoke.png` |
-| el HUD (`index.html`) | `npm test` caza los ids; la captura enseña el resto |
-| rendimiento | la prueba de humo imprime draw calls y triángulos por cuadro |
-
-Si añades una regla nueva al proyecto, **añade la prueba que la vigila** en
-`tests/`. Una regla escrita sólo aquí se incumple en tres cambios.
+| el HUD (`index.html` o `hud.css`) | `npm test` caza ids y clases; la captura enseña el resto |
+| rendimiento | la prueba de humo imprime draw calls, triángulos y cuadros |
 
 ---
 
-## 9. Publicar
+## 10. Publicar
 
 Sitio estático puro: `npm run build` genera `dist/`. `vite.config.js` usa
 `base:'./'`, así que los assets resuelven en cualquier ruta.

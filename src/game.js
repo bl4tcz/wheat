@@ -41,16 +41,19 @@ import { exposeHarness } from './harness.js';
 
 let scene,camera,renderer,composer,burst,wind,terrain,village,herd,critters;
 let farm,machines,smoke,belts,marks,vm,aiming,status,panels,torches=[];
-let ambience=[];                         // todo lo que sólo necesita el reloj
+const ambience=[];                         // todo lo que sólo necesita el reloj
 const obstacles=createObstacles();       // nada se atraviesa: casa, pozo, máquinas
 const groundY=(x,z)=>terrain.heightAt(x,z);
 let ghost=null;
-let coins=0,shownCoins=0,stock={wheat:0,flour:0,bread:0};
+let coins=0,shownCoins=0;
+const stock={wheat:0,flour:0,bread:0};   // depósito común: todas las máquinas sacan y dejan aquí
 let ageLeft=CFG.ageSeconds,playing=false,ended=false,kingTool=false,giftShown=false;
-let placing=null,placeRot=0,holdDel={down:false,machine:null,t:0};
-let up={scythe:0,sweep:0,abono:0,boots:0,cart:0,millgear:0,oven:0,steam:0,tool:0};
+let placing=null,placeRot=0;
+const holdDel={down:false,machine:null,t:0};
+const up={scythe:0,sweep:0,abono:0,boots:0,cart:0,millgear:0,oven:0,steam:0,tool:0};
 let acc=0,quotaIdx=-1,quota=null,quotaTimer=0,quotaProg=0;
-let yaw=0,pitch=0,keys={},working=false,cool=0,bob=0,swingT=0,anyMachineWorking=false;
+const keys={};
+let yaw=0,pitch=0,working=false,cool=0,bob=0,swingT=0,anyMachineWorking=false;
 let aimTarget=null,aimMachine=null;
 
 /* =========================== INIT =========================== */

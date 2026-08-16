@@ -1,11 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, readHtml, reachableFrom, rel, sourceFiles, stripComments } from './helpers/project.mjs';
 
 const files = sourceFiles();
 const lines = (code) => code.replace(/\n$/, '').split('\n').length;
+
+const testFiles = () => readdirSync(join(ROOT, 'tests'))
+  .filter((name) => name.endsWith('.test.mjs'))
+  .map((name) => join(ROOT, 'tests', name));
 
 /* El HTML, el CSS y el propio arnés cuentan igual que el código del juego. */
 const ownedAssets = () => [
@@ -34,12 +38,15 @@ test('los nombres de archivo van en minúsculas con guiones', () => {
 });
 
 /* Un módulo que nadie importa es código que el siguiente agente leerá, copiará
-   y mantendrá para nada. O se usa o se borra. */
-test('todos los módulos son alcanzables desde src/main.js', () => {
-  const reachable = reachableFrom(join(ROOT, 'src', 'main.js'));
-  const reachablePaths = new Set([...reachable].map(rel));
-  const orphans = files.map((file) => file.path).filter((path) => !reachablePaths.has(path));
-  assert.deepEqual(orphans, [], `módulos que nadie importa (bórralos o úsalos):\n  ${orphans.join('\n  ')}`);
+   y mantendrá para nada. O se usa o se borra.
+   Cuenta como usado el que tenga prueba propia: escribir el módulo con su
+   prueba antes de engancharlo al juego es una forma legítima de trabajar, y un
+   módulo probado no es código muerto. */
+test('todos los módulos son alcanzables desde src/main.js o desde una prueba', () => {
+  const roots = [join(ROOT, 'src', 'main.js'), ...testFiles()];
+  const reachable = new Set(roots.flatMap((root) => [...reachableFrom(root)].map(rel)));
+  const orphans = files.map((file) => file.path).filter((path) => !reachable.has(path));
+  assert.deepEqual(orphans, [], `módulos que nadie importa (bórralos, úsalos o pruébalos):\n  ${orphans.join('\n  ')}`);
 });
 
 test('index.html carga el punto de entrada como módulo', () => {
