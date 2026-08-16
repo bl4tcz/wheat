@@ -15,7 +15,7 @@
     "check:full": "node tools/verify.mjs --full"
   },
   "engines": {
-    "node": ">=18.18"
+    "node": ">=22"
   },
   "dependencies": {
     "three": "0.128.0"

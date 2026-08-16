@@ -19,9 +19,6 @@ export const STYLE = {
   /* Sombreado plano: 3 escalones entre luz y sombra. */
   shading: { toonSteps: 3 },
 
-  /* Texturas: baja resolución y pocos colores (pixel art). */
-  texture: { size: 128, colorSteps: 6 },
-
   /* Ambiente nocturno. Pon dayMode:true para volver a la luz diurna. */
   night: {
     dayMode: false,

@@ -20,7 +20,10 @@ const TYPES = {
 /* Servidor estático mínimo para las pruebas: cero dependencias y un apagado
    inmediato, que es justo lo que no da `vite preview` lanzado como proceso
    aparte en Windows. */
-export function serveDirectory(root, port = 4173) {
+/* Puerto 0 = el que el sistema tenga libre. Con un puerto fijo, un `vite
+   preview` olvidado abierto hace fallar la prueba con un EADDRINUSE que no
+   dice nada. */
+export function serveDirectory(root, port = 0) {
   const server = createServer((request, response) => {
     const url = new URL(request.url, 'http://localhost');
     const relative = decodeURIComponent(url.pathname).replace(/^\/+/, '');
@@ -35,7 +38,7 @@ export function serveDirectory(root, port = 4173) {
   return new Promise((resolve, reject) => {
     server.on('error', reject);
     server.listen(port, '127.0.0.1', () => resolve({
-      url: `http://127.0.0.1:${port}/`,
+      url: `http://127.0.0.1:${server.address().port}/`,
       close: () => new Promise((done) => server.close(done)),
     }));
   });

@@ -21,9 +21,10 @@ va pidiendo su parte a cada sistema: `createFarm`, `createScenery`,
 `createMachines`, `createAiming`, `createStatus`, `createPanels`. Publica
 `window.__harness` y entra en el bucle.
 
-`game.js` no construye nada por su cuenta: sostiene el estado de la partida
-(oro, edad, mejoras, entrega en curso) y decide en qué orden se llaman los
-sistemas. Todo lo demás vive en su módulo, y por eso cabe en 300 líneas.
+`game.js` sostiene el estado de la partida (oro, edad, mejoras, entrega en
+curso), las acciones del jugador (`doWork`, colocar y quitar máquinas) y el
+orden en que se llaman los sistemas. Lo que ya no hace es construir el mundo ni
+dibujar el HUD: eso vive en sus módulos, y por eso cabe en 300 líneas.
 
 ## El bucle
 
@@ -31,11 +32,17 @@ sistemas. Todo lo demás vive en su módulo, y por eso cabe en 300 líneas.
 50 ms para que una pestaña que vuelve del fondo no dé un salto:
 
 1. movimiento del jugador y colisiones
-2. apuntado (raycast al centro de la pantalla) y trabajo en curso
-3. simulación por tics: crecimiento del trigo, máquinas, cuotas del Rey
-4. ambiente: `for (const a of ambience) a.update(clock, dt)` — cielo, luna,
-   estrellas fugaces, agua, luciérnagas, ganado, bichos con nombre
-5. `updateAudio(dt)`, `syncHUD()`, `composer.render()`
+2. crecimiento del trigo y trabajo en curso
+3. balanceo de cámara y viewmodel
+4. simulación por tics: máquinas, venta automática, entrega del Rey, edad
+5. apuntado (raycast al centro de la pantalla) y borrado mantenido
+6. *(fuera del `if`, siempre)* humo, cintas, partículas, viento, antorchas y
+   `for (const a of ambience) a.update(clock, dt)`
+7. `updateAudio(dt)`, `syncHUD()`, `composer.render()`
+
+Del punto 6 en adelante corre también con la partida en pausa: por eso las
+nubes siguen moviéndose detrás de un modal y la escena no se congela mientras
+lees una carta.
 
 `ambience` es la lista de todo lo que sólo necesita saber qué hora es. Un
 sistema nuevo de ambiente se apunta ahí y no toca nada más.
@@ -60,10 +67,11 @@ escena → RenderPass → UnrealBloomPass → ColorGradeShader → GammaCorrecti
 ## Luz
 
 `buildNightRig()` deja la escena en noche: hemisférica tenue, direccional de
-luna (la única que proyecta) y niebla. Las antorchas de la valla son las únicas
-luces puntuales fijas, con parpadeo. El presupuesto total de luces puntuales es
-14; todo lo demás que brilla —ventanas, brasas, luciérnagas, trigo maduro— es
-material emisivo que enciende el bloom, y eso no cuesta ninguna luz.
+luna (la única que proyecta sombra) y niebla. Las luces puntuales son las 8
+antorchas de la valla, el hogar de la casa y hasta 4 de máquina: **13 en
+total**, y ese es el presupuesto. Todo lo demás que brilla —ventanas, brasas,
+luciérnagas, trigo maduro— es material emisivo que enciende el bloom, y eso no
+cuesta ninguna luz.
 
 ## Mundo
 
@@ -94,7 +102,7 @@ partida.
 
 ## Dibujo procedural (`src/art/`)
 
-El pixel art se pinta sobre canvas pequeños (13–88 px) y se pasa a textura con
+El pixel art se pinta sobre canvas pequeños (de 8 a 88 px) y se pasa a textura con
 filtro Nearest. Las texturas se generan en gris claro y el color lo pone el
 tinte del material: así el mismo dibujo sirve para las cuatro durezas de suelo,
 y evita el error de multiplicar textura oscura por color oscuro y obtener negro.

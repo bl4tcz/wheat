@@ -2,14 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, readHtml, reachableFrom, rel, sourceFiles } from './helpers/project.mjs';
+import { ROOT, readHtml, reachableFrom, rel, sourceFiles, stripComments } from './helpers/project.mjs';
 
 const files = sourceFiles();
-const lines = (code) => code.split('\n').length;
+const lines = (code) => code.replace(/\n$/, '').split('\n').length;
 
-/* El HTML y el CSS cuentan igual que el código: el HUD vive ahí. */
-const ownedAssets = () => ['index.html', 'src/style/hud.css']
-  .map((path) => ({ path, code: readFileSync(join(ROOT, path), 'utf8') }));
+/* El HTML, el CSS y el propio arnés cuentan igual que el código del juego. */
+const ownedAssets = () => [
+  'index.html', 'src/style/hud.css',
+  'tools/smoke.mjs', 'tools/verify.mjs', 'tools/browser.mjs', 'tools/static-server.mjs',
+  'tests/helpers/project.mjs',
+].map((path) => ({ path, code: readFileSync(join(ROOT, path), 'utf8') }));
 
 /* Techo por archivo, sin excepciones: ningún archivo del proyecto pasa de 300
    líneas. Lo que no quepa sale a un módulo nuevo de src/<área>/. Un archivo de
@@ -44,17 +47,24 @@ test('index.html carga el punto de entrada como módulo', () => {
     'el juego entra por src/main.js con type="module"');
 });
 
+/* Se buscan sin comentarios: un comentario que diga "no dejes console.log()"
+   no puede hacer fallar la prueba, o nadie volvería a fiarse de ella. */
+function offendersOf(pattern) {
+  const found = [];
+  for (const file of files) {
+    const line = stripComments(file.code).split('\n').findIndex((text) => pattern.test(text));
+    if (line >= 0) found.push(`${file.path}:${line + 1}`);
+  }
+  return found;
+}
+
 test('no quedan restos de depuración en el código', () => {
-  const offenders = files
-    .filter((file) => /\bdebugger\b|\bconsole\.log\(|\balert\(/.test(file.code))
-    .map((file) => file.path);
+  const offenders = offendersOf(/\bdebugger\b|\bconsole\.log\(|\balert\(/);
   assert.deepEqual(offenders, [], `restos de depuración:\n  ${offenders.join('\n  ')}`);
 });
 
 /* El proyecto usa módulos ES nativos sin transpilar: un require() lo rompe. */
 test('todo el código son módulos ES', () => {
-  const offenders = files
-    .filter((file) => /\brequire\(|\bmodule\.exports\b/.test(file.code))
-    .map((file) => file.path);
+  const offenders = offendersOf(/\brequire\(|\bmodule\.exports\b/);
   assert.deepEqual(offenders, [], `CommonJS en un proyecto de módulos ES:\n  ${offenders.join('\n  ')}`);
 });

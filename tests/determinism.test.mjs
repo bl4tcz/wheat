@@ -21,7 +21,7 @@ test('los módulos de mundo y de dibujo no usan Math.random', () => {
 test('los módulos de mundo y de dibujo no dependen del reloj', () => {
   const offenders = sourceFiles()
     .filter((file) => isDeterministic(file.path))
-    .filter((file) => /Date\.now\(|new Date\(/.test(stripNoise(file.code)))
+    .filter((file) => /Date\.now\(|new Date\(|performance\.now\(/.test(stripNoise(file.code)))
     .map((file) => file.path);
   assert.deepEqual(offenders, [], `la generación depende de la hora:\n  ${offenders.join('\n  ')}`);
 });

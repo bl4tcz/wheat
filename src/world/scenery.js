@@ -18,6 +18,7 @@ import { createAnimalHerd } from './animal-herd.js';
 import { createCritters } from './critters.js';
 import { createFireflySwarm } from '../vfx/firefly-swarm.js';
 import { createTorch } from '../lighting/torch.js';
+import { upDef } from '../game/definitions.js';
 import { makeRng } from './rng.js';
 
 /* Todo lo que rodea la granja y no se juega: casa, valla, camino, aldea,
@@ -96,10 +97,14 @@ export function createScenery(scene,{wind,groundY,obstacles,smoke}){
   return {village,herd,critters,torches,ambience};
 }
 
-/* Marcas de suelo: el cuadro apuntado y la previsualización de cobertura. */
+/* Marcas de suelo: el cuadro apuntado y la previsualización de cobertura.
+   Hacen falta tantas como cuadros pueda abarcar el barrido con "Brazo largo"
+   al máximo (7x7 = 49); con menos, el jugador ve resaltados unos pocos de los
+   que en realidad va a segar. */
+const MARK_COUNT=(2*(1+(upDef.sweep.max||0))+1)**2;
 export function createGroundMarks(scene){
   const quads=[];
-  for(let i=0;i<9;i++){const q=new THREE.Mesh(new THREE.PlaneGeometry(CFG.tile*0.9,CFG.tile*0.9),
+  for(let i=0;i<MARK_COUNT;i++){const q=new THREE.Mesh(new THREE.PlaneGeometry(CFG.tile*0.9,CFG.tile*0.9),
     new THREE.MeshBasicMaterial({color:PALETTE.preview,transparent:true,opacity:.26,depthWrite:false,fog:false}));
     q.rotation.x=-Math.PI/2;q.position.y=0.15;q.visible=false;scene.add(q);quads.push(q);}
   const highlight=new THREE.Mesh(new THREE.PlaneGeometry(CFG.tile*0.98,CFG.tile*0.98),

@@ -9,16 +9,19 @@ const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 
 /* --- posprocesado ------------------------------------------------------ */
 
+/* El composer trabaja en lineal y sólo el último pase escribe en sRGB: si algo
+   se cuela detrás del gamma, la imagen sale lavada y sin ningún error. */
 test('la corrección gamma es el último pase del composer', () => {
   const code = read('src/render/post-stack.js');
-  const order = [...code.matchAll(/addPass\(\s*(?:new\s+)?(\w+)/g)].map((m) => m[1]);
-  assert.ok(order.length >= 3, 'faltan pases en el composer');
-  const gammaLine = code.indexOf('GammaCorrectionShader');
-  const gradeLine = code.indexOf('ColorGradeShader');
-  assert.ok(gammaLine > 0, 'falta el pase de gamma: el composer trabaja en lineal y sin él todo sale lavado');
-  assert.ok(code.indexOf('addPass(gamma)') > code.indexOf('ColorGradeShader'), 'el gamma debe ir después del grading');
-  assert.ok(gradeLine > 0, 'falta el grading');
-  assert.match(code, /gamma\.renderToScreen\s*=\s*true/, 'el último pase debe escribir a pantalla');
+  const passes = [...code.matchAll(/addPass\(\s*(?:new\s+)?(\w+)/g)].map((m) => m[1]);
+  assert.ok(passes.length >= 3, `faltan pases en el composer: ${passes.join(' → ')}`);
+  assert.ok(code.includes('GammaCorrectionShader'), 'falta el pase de gamma: sin él todo sale lavado');
+  assert.ok(code.includes('ColorGradeShader'), 'falta el grading');
+  const gamma = code.match(/const\s+(\w+)\s*=\s*new\s+ShaderPass\(\s*GammaCorrectionShader/);
+  assert.ok(gamma, 'el pase de gamma debe asignarse a una variable para poder comprobar su sitio');
+  assert.equal(passes.at(-1), gamma[1],
+    `el gamma tiene que ser el ÚLTIMO pase; el orden actual es ${passes.join(' → ')}`);
+  assert.match(code, new RegExp(`${gamma[1]}\\.renderToScreen\\s*=\\s*true`), 'el último pase debe escribir a pantalla');
 });
 
 test('el renderer mantiene el aspecto retro', () => {
@@ -62,8 +65,11 @@ test('las texturas que se repiten llevan mipmaps y filtro Nearest', () => {
   assert.match(code, /generateMipmaps\s*=\s*true/, 'sin mipmaps el suelo centellea en damero');
 });
 
-test('ningún material de escena usa filtrado lineal', () => {
+/* El posprocesado sí necesita filtrado lineal en sus render targets; lo que no
+   puede llevarlo es una textura de la escena. */
+test('ninguna textura de la escena usa filtrado lineal', () => {
   const offenders = sourceFiles()
+    .filter((file) => !file.path.startsWith('src/render/'))
     .filter((file) => /LinearFilter|LinearMipmap/.test(stripNoise(file.code)))
     .map((file) => file.path);
   assert.deepEqual(offenders, [], `filtrado suavizado (rompe el pixel art):\n  ${offenders.join('\n  ')}`);
@@ -71,14 +77,31 @@ test('ningún material de escena usa filtrado lineal', () => {
 
 /* --- sombras ----------------------------------------------------------- */
 
-/* Sólo la luna proyecta: cada luz que proyecta añade una pasada de sombra. */
+/* Sólo la luna proyecta: cada luz que proyecta añade una pasada de sombra
+   completa. Se buscan las variables que reciben una luz y se mira si alguna
+   activa castShadow, en vez de adivinar por el nombre. */
 test('sólo la luz de la luna proyecta sombras', () => {
   const casters = [];
   for (const file of sourceFiles()) {
     const code = stripNoise(file.code);
+    const lights = new Set(
+      [...code.matchAll(/(?:const|let|var)\s+(\w+)\s*=\s*new\s+THREE\.\w*Light\b/g)].map((m) => m[1]),
+    );
     for (const [, target] of code.matchAll(/(\w+)\.castShadow\s*=\s*true/g)) {
-      if (/light|moon|sun/i.test(target)) casters.push(`${file.path}: ${target}`);
+      if (lights.has(target)) casters.push(`${file.path}: ${target}`);
     }
   }
   assert.ok(casters.length <= 1, `más de una luz proyectando sombra:\n  ${casters.join('\n  ')}`);
+});
+
+/* Ninguna luz puntual suelta por el código: el presupuesto se lleva desde
+   STYLE, y una luz añadida a mano no aparece en ninguna cuenta. */
+test('las luces puntuales salen de los módulos que llevan el presupuesto', () => {
+  const ALLOWED = ['src/lighting/torch.js', 'src/world/homestead.js', 'src/game/machines.js'];
+  const offenders = sourceFiles()
+    .filter((file) => !ALLOWED.includes(file.path))
+    .filter((file) => /new\s+THREE\.PointLight/.test(stripNoise(file.code)))
+    .map((file) => file.path);
+  assert.deepEqual(offenders, [],
+    `luces puntuales fuera del presupuesto (usa material emisivo + bloom):\n  ${offenders.join('\n  ')}`);
 });

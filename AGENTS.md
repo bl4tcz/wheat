@@ -98,6 +98,27 @@ docs/architecture.md  cómo encaja cada sistema, con detalle
 Regla de sitio: **lo nuevo va en un módulo nuevo** dentro de la carpeta que le
 toca. `game.js` sólo conecta sistemas; no es donde se escriben.
 
+En `docs/stories/` hay especificaciones funcionales aprobadas pero **todavía no
+implementadas** (el rework de producción física: cintas de verdad y fin del
+depósito común). Léelas antes de tocar máquinas o economía, pero recuerda que
+**lo que está en el código hoy es el depósito común** — no mezcles los dos
+modelos en un mismo cambio.
+
+### Cómo añadir una máquina nueva (toca ocho sitios y ninguno avisa)
+
+1. `config.js` → `CFG.mach.<tipo>` (precio) y `MACHINE_RADIUS.<tipo>` (colisión)
+2. `game/definitions.js` → `machDef` (ficha del taller), `MACHINE_INFO` (ficha
+   al apuntarla) y `MACHINE_NAMES` (avisos)
+3. `world/machine-mesh.js` → su rama en `makeMachineMesh`
+4. `game/machines.js` → `canPlace`, `coverage` y `rate`
+5. `ui/panels.js` → la cadena de desbloqueo del taller (un tipo nuevo cae en el
+   último caso y exige tener un molino)
+
+Falta uno y no salta ningún error: sin precio, `coins -= undefined` deja el oro
+en `NaN` para el resto de la partida. `npm test` cruza esas tablas y lo caza.
+Con las mejoras pasa igual: una clave en `upDef` sin su nivel inicial en el
+objeto `up` de `game.js` convierte todas las tarifas en `NaN`.
+
 ---
 
 ## 5. Reglas duras (cada una tiene una prueba que la vigila)
@@ -117,7 +138,14 @@ botón dentro no recibe clics y no da ningún aviso.
 
 **Sólo hay una ventana abierta a la vez** y todas paran la partida. Quien las
 abre y cierra es `src/ui/panels.js`, que lleva la cuenta: si dos se pisan, el
-jugador se queda sin control y sin entender por qué.
+jugador se queda sin control y sin entender por qué. (La excepción es el modal
+de final, `#end`, que abre `ui/status.js` porque ya no hay partida a la que
+volver.)
+
+**El HUD ignora el ratón** (`#hud { pointer-events: none }`) para no tapar la
+mira. Los dos botones que viven dentro —`#catBtn` y `#muteBtn`— lo recuperan a
+mano en el CSS. Un botón nuevo ahí dentro sin `pointer-events:auto` queda
+muerto sin ningún síntoma.
 
 **Los números visuales viven en `src/style/settings.js`** y los colores en
 `palette.js`. Nadie define su propio FOV ni su propio tamaño de sombra. Leer
@@ -128,9 +156,13 @@ desaparece. → `tests/settings-contract.test.mjs`
 trabaja en lineal y sólo el último pase escribe en sRGB. Sin él todo sale
 lavado. → `tests/render-invariants.test.mjs`
 
-**Presupuesto de luces puntuales: 14.** Three compila un bucle por luz dentro
-de cada shader. 8 antorchas + hogar + 4 de máquina es el techo. Todo lo demás
-que brilla se hace con material emisivo + bloom, que no cuesta nada.
+**Presupuesto de luces puntuales: 13.** Three compila un bucle por luz dentro
+de cada shader; pasado el presupuesto los cuadros se desploman sin que nada dé
+error. Son 8 antorchas (`STYLE.torch.count`) + 1 hogar (`world/homestead.js`) +
+4 de máquina (`STYLE.limits.machineLights`). Todo lo demás que brilla se hace
+con material emisivo + bloom, que no cuesta ninguna luz. Las luces puntuales
+sólo se crean en esos tres módulos: una añadida en cualquier otro sitio no
+aparece en ninguna cuenta.
 
 **Las texturas que se repiten llevan mipmaps + `NearestMipmapNearestFilter`.**
 Sin mipmaps, el suelo visto de lejos centellea y se convierte en un damero.
@@ -173,6 +205,11 @@ así se queda. Herramientas de desarrollo, las justas.
   tiene un aspecto de respaldo por eso.
 - **Los `.glb` y el `.mp3` de `public/assets/` no existen** a propósito: el juego
   usa respaldos procedurales y esos 404 en consola son normales.
+- **`window.__harness` sólo existe con `?harness=1`** en la URL. Es lo que usa
+  la prueba de humo para mirar dentro (cuadros dibujados, draw calls, estado de
+  la partida) y para saltarse esperas. La partida normal no lo lleva.
+- **`STYLE.night.dayMode` sólo cambia el rig de luces**: el cielo, la luna y la
+  niebla siguen siendo nocturnos.
 
 ---
 
@@ -180,9 +217,9 @@ así se queda. Herramientas de desarrollo, las justas.
 
 - Archivos en minúsculas con guiones: `animal-herd.js`, no `AnimalHerd.js`.
   Un módulo, una responsabilidad, un `export` principal.
-- **Techo de 300 líneas por archivo, sin excepciones** — código, HTML y CSS.
-  Hay una prueba que lo vigila. Si un cambio no cabe, lo que toca es partir el
-  archivo, no subir el techo.
+- **Techo de 300 líneas por archivo** — todo `src/`, `index.html`, el CSS y el
+  propio arnés (`tools/`). Hay una prueba que lo vigila. Si un cambio no cabe,
+  lo que toca es partir el archivo, no subir el techo.
 - Los comentarios explican **por qué**, no qué. Si algo parece raro y tiene un
   motivo, ese motivo va escrito: es la única defensa contra que el siguiente lo
   "arregle".

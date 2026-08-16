@@ -8,16 +8,16 @@ import { readJson, sourceFiles, stripNoise } from './helpers/project.mjs';
    se ve lavada, y no hay ningún error en consola que lo explique.
    Cada entrada dice qué escribir en su lugar. */
 const FORBIDDEN = [
-  ['outputColorSpace', 'r152+. En r128 es renderer.outputEncoding = THREE.sRGBEncoding'],
-  ['SRGBColorSpace', 'r152+. En r128 es THREE.sRGBEncoding'],
-  ['LinearSRGBColorSpace', 'r152+. En r128 es THREE.LinearEncoding'],
-  ['texture.colorSpace', 'r152+. En r128 es texture.encoding'],
-  ['ColorManagement', 'r150+. No existe en r128'],
-  ['useLegacyLights', 'r155+. No existe en r128'],
-  ['WebGPURenderer', 'no existe en r128'],
-  ['BatchedMesh', 'r166+. Usa InstancedMesh'],
-  ['mergeGeometries', 'r151+. En r128 es BufferGeometryUtils.mergeBufferGeometries'],
-  ['three/addons/', 'alias de r150+. En r128 la ruta es three/examples/jsm/'],
+  [/\boutputColorSpace\b/, 'r152+. En r128 es renderer.outputEncoding = THREE.sRGBEncoding'],
+  [/\bSRGBColorSpace\b/, 'r152+. En r128 es THREE.sRGBEncoding'],
+  [/\bLinearSRGBColorSpace\b/, 'r152+. En r128 es THREE.LinearEncoding'],
+  [/\.colorSpace\b/, 'r152+. En r128 la propiedad de la textura es .encoding'],
+  [/\bColorManagement\b/, 'r150+. No existe en r128'],
+  [/\buseLegacyLights\b/, 'r155+. No existe en r128'],
+  [/\bWebGPURenderer\b/, 'no existe en r128'],
+  [/\bBatchedMesh\b/, 'r166+. Usa InstancedMesh'],
+  [/\bmergeGeometries\b/, 'r151+. En r128 es BufferGeometryUtils.mergeBufferGeometries'],
+  [/\bgetSize\(\s*\)/, 'desde r118 getSize/getWorldPosition y compañía necesitan un vector destino'],
 ];
 
 const files = sourceFiles();
@@ -35,8 +35,9 @@ test('no se usa API de three posterior a r128', () => {
   const hits = [];
   for (const file of files) {
     const code = stripNoise(file.code);
-    for (const [symbol, why] of FORBIDDEN) {
-      if (code.includes(symbol)) hits.push(`${file.path}: ${symbol} — ${why}`);
+    for (const [pattern, why] of FORBIDDEN) {
+      const found = code.match(pattern);
+      if (found) hits.push(`${file.path}: ${found[0]} — ${why}`);
     }
   }
   assert.deepEqual(hits, [], `API que no existe en r128:\n  ${hits.join('\n  ')}`);

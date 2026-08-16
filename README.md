@@ -72,22 +72,27 @@ legado-del-viejo/
 Fuentes con licencia (CC0/gratis o comercial) en cada README de `public/assets/`.
 
 ## Tuneo del juego
-Todos los números de jugabilidad (economía, cuotas, durezas de tierra,
-duración de la partida, mejoras) están en el objeto `CFG` y en `upDef` al
-inicio de `src/game.js`.
+- `src/config.js` — `CFG`: economía, entregas del Rey, durezas de tierra,
+  duración de la partida y tamaños del mundo.
+- `src/game/definitions.js` — `upDef` (mejoras), `machDef` (máquinas) y todos
+  los textos que lee el jugador.
+- `src/game/rates.js` — qué cambia cada mejora, en funciones puras.
 
 ## Tuneo del estilo gráfico
 El look retro (low-poly + pixel + noche) se controla desde dos archivos:
 - `src/style/settings.js` — resolución interna del render, FOV, escalones de
-  sombreado toon, tamaño de textura y número de colores, intensidades de luz,
-  bloom, grading, VFX, antorchas y balanceo de cámara.
+  sombreado toon, intensidades de luz, bloom, grading, VFX, antorchas, cielo y
+  balanceo de cámara.
 - `src/style/palette.js` — la paleta: entorno frío/desaturado arriba,
   elementos interactivos cálidos/saturados abajo.
 
-`STYLE.night.dayMode = true` devuelve la iluminación diurna original
-manteniendo el resto del estilo (pixelado, toon, UI de pixel art).
+`STYLE.night.dayMode = true` cambia **sólo el rig de luces** a iluminación
+diurna. El cielo estrellado, la luna y la niebla nocturna se montan siempre, así
+que con `dayMode` a secas queda un mediodía bajo un cielo de noche.
 
 ## Notas
+- **Antes de tocar el código, lee [AGENTS.md](AGENTS.md)**: están ahí las reglas
+  que no se deducen leyendo los archivos.
 - El juego está escrito para la API de Three r128; por eso el package fija
   `three@0.128.0`. Si actualizas Three, revisa `outputEncoding`/`sRGBEncoding`
   (renombrados a `outputColorSpace` en versiones nuevas).

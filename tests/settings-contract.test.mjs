@@ -41,6 +41,14 @@ test('los colores de la paleta son enteros de 24 bits', () => {
   }
 });
 
+/* Un ajuste que no lee nadie es peor que no tenerlo: alguien lo tocará
+   esperando ver un cambio y no pasará nada. */
+test('no hay ajustes de STYLE que no lea nadie', () => {
+  const code = files.map((file) => stripNoise(file.code)).join('\n');
+  const unused = Object.keys(STYLE).filter((group) => !code.includes(`STYLE.${group}`));
+  assert.deepEqual(unused, [], `grupos de STYLE que nadie usa (bórralos o conéctalos): ${unused.join(', ')}`);
+});
+
 /* Los números duros repartidos por el código son justo lo que STYLE existe para
    evitar; si aparecen, el siguiente que ajuste el estilo no los encontrará. */
 test('nadie define su propio ajuste visual fuera de STYLE', () => {

@@ -36,13 +36,20 @@ export function readJson(name) {
   return JSON.parse(readFileSync(join(ROOT, name), 'utf8'));
 }
 
-/* Quita comentarios y cadenas antes de buscar patrones prohibidos: si no, un
-   comentario que menciona Math.random hace fallar la prueba y el arnés pierde
-   toda la credibilidad. Es un barrido simple, suficiente para este código. */
-export function stripNoise(code) {
+/* Quita sólo los comentarios. Es lo que hay que usar cuando la búsqueda mira
+   DENTRO de las cadenas: ids del HUD, rutas de import, nombres de clase. */
+export function stripComments(code) {
   return code
     .replace(/\/\*[\s\S]*?\*\//g, ' ')
-    .replace(/(^|[^:])\/\/[^\n]*/g, '$1 ')
+    .replace(/(^|[^:])\/\/[^\n]*/g, '$1 ');
+}
+
+/* Quita comentarios y además vacía las cadenas. Para buscar patrones
+   prohibidos: si no, un comentario que menciona Math.random hace fallar la
+   prueba y el arnés pierde toda la credibilidad.
+   Ojo: esto también vacía 'mi-id', así que NO sirve para buscar literales. */
+export function stripNoise(code) {
+  return stripComments(code)
     .replace(/`(?:\\.|[^`\\])*`/g, '``')
     .replace(/'(?:\\.|[^'\\\n])*'/g, "''")
     .replace(/"(?:\\.|[^"\\\n])*"/g, '""');
@@ -54,7 +61,8 @@ export function matchAll(code, regex) {
 }
 
 /** Importaciones de un módulo: `from '...'` y `import '...'` a secas. */
-export function importsOf(code) {
+export function importsOf(source) {
+  const code = stripComments(source);
   const specifiers = [];
   for (const match of code.matchAll(/\bfrom\s*['"]([^'"]+)['"]/g)) specifiers.push(match[1]);
   for (const match of code.matchAll(/\bimport\s*['"]([^'"]+)['"]/g)) specifiers.push(match[1]);

@@ -15,6 +15,10 @@ const SHOTS = join(ROOT, 'artifacts');
 const PORT = Number(process.env.LEGADO_PORT ?? 4173);
 const BOOT_TIMEOUT = 30_000;
 const DRAW_CALL_CEILING = 950;
+const LIGHT_CEILING = 14;
+/* Suelo de cuadros medido con renderizado por software, que es lo peor que se
+   va a encontrar; con GPU real sobra de largo. Sirve para cazar desplomes. */
+const MIN_FRAMES = 3;
 
 /* Fallos de red que no son culpa del juego: los modelos .glb son opcionales
    (hay respaldo procedural) y las fuentes vienen de un CDN. */
@@ -72,10 +76,16 @@ async function run() {
   const visible = (selector) => page.locator(selector).isVisible();
 
   await step('el juego arranca y expone el arnés', async () => {
-    await page.goto(server.url, { waitUntil: 'load', timeout: BOOT_TIMEOUT });
+    // ?harness=1: sin eso el juego no publica la ventana de diagnóstico
+    await page.goto(`${server.url}?harness=1`, { waitUntil: 'load', timeout: BOOT_TIMEOUT });
     await page.waitForFunction(() => Boolean(window.__harness), null, { timeout: BOOT_TIMEOUT });
     const info = await snapshot();
     if (!info) throw new Error('window.__harness no devolvió datos');
+    /* Cada luz puntual añade un bucle al shader de CADA material: pasado el
+       presupuesto los cuadros se desploman sin que nada dé error. */
+    if (info.lights > LIGHT_CEILING) {
+      throw new Error(`${info.lights} luces en escena (techo ${LIGHT_CEILING}): usa material emisivo + bloom`);
+    }
     return `${info.objects} objetos en escena, ${info.lights} luces`;
   });
 
@@ -100,6 +110,7 @@ async function run() {
     const after = await snapshot();
     const frames = after.frames - before.frames;
     if (frames <= 0) throw new Error('el bucle de render no avanza');
+    if (frames < MIN_FRAMES) throw new Error(`sólo ${frames} cuadros en 1,2 s: algo hundió el rendimiento`);
     if (after.drawCalls < 20) throw new Error(`sólo ${after.drawCalls} draw calls: la escena está vacía`);
     if (after.triangles < 5000) throw new Error(`sólo ${after.triangles} triángulos: falta geometría`);
     /* Techo de rendimiento: cada draw call es una llamada al driver. Si un
@@ -154,6 +165,10 @@ async function run() {
     const goal = (await page.locator('#ltGoal').textContent()).trim();
     await page.click('#ltClose');
     await page.waitForFunction(() => !window.__harness.snapshot().letterOpen, null, { timeout: 5000 });
+    /* El estado interno no basta: si la carta se queda pintada encima, tapa
+       media pantalla y se come los clics del resto de la prueba. */
+    await page.waitForSelector('#letter.show', { state: 'hidden', timeout: 5000 })
+      .catch(() => { throw new Error('la carta sigue tapando la pantalla aunque el juego la dé por cerrada'); });
     await page.waitForSelector('#boss.show', { timeout: 5000 });
     return goal;
   });

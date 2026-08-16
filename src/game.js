@@ -87,7 +87,9 @@ function init(){
   addEvents();buildShops();
   document.getElementById('seal').innerHTML=svgIcon('crown');
   document.getElementById('loading').style.display='none';panels.showGate(false);
-  exposeHarness({renderer,scene,
+  /* Los atajos de prueba sólo existen si se piden con ?harness=1: la partida
+     que juega la gente no lleva ni ventana de diagnóstico ni trampas. */
+  if(location.search.includes('harness'))exposeHarness({renderer,scene,
     state:()=>({playing,ended,tutorialOpen:panels.open.tutorial,catalogOpen:panels.open.catalog,
       letterOpen:panels.open.letter,coins,ageLeft,machines:machines.list.length,
       placing,aimingTile:Boolean(aimTarget),aimingMachine:Boolean(aimMachine),
