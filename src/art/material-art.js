@@ -67,3 +67,33 @@ export function shingles(repeat) {
     for (let y = 1; y < h; y += 4) ctx.fillRect(0, y, w, 1);
   }), repeat);
 }
+
+/* Toldo a rayas crema y rojo con la arandela de costura: la firma de un puesto
+   de pan. Las panaderías lo llevan sobre la ventana del mostrador. */
+export function awningStripes(repeat) {
+  return tiling(pixelCanvas(TILE, TILE, (ctx, w, h) => {
+    ctx.fillStyle = '#e8e2d0';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#b04a3a';
+    for (let x = 0; x < w; x += 4) ctx.fillRect(x, 0, 2, h);
+    ctx.fillStyle = '#c25c4a';
+    ctx.fillRect(0, h - 1, w, 1);
+    ctx.fillStyle = '#fbf6ea';
+    for (const x of [0, 4, 8, 12]) ctx.fillRect(x, 0, 1, 1);
+  }), repeat);
+}
+
+/* Toldo a rayas crema y rosa: la misma costura, en el color de la repostería.
+   Es la firma de la pastelería, hermana del toldo del puesto de tortas. */
+export function pasteleriaAwning(repeat) {
+  return tiling(pixelCanvas(TILE, TILE, (ctx, w, h) => {
+    ctx.fillStyle = '#fbf6ea';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#d06a8c';
+    for (let x = 0; x < w; x += 4) ctx.fillRect(x, 0, 2, h);
+    ctx.fillStyle = '#f29bb6';
+    ctx.fillRect(0, h - 1, w, 1);
+    ctx.fillStyle = '#fffaf0';
+    for (const x of [0, 4, 8, 12]) ctx.fillRect(x, 0, 1, 1);
+  }), repeat);
+}

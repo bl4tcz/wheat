@@ -5,6 +5,48 @@ este proyecto. Léelo entero antes del primer cambio: el juego tiene reglas que
 no se deducen leyendo el código, y romperlas **no produce ningún error** — sólo
 un juego que se ve mal.
 
+Las reglas de este proyecto están en un solo sitio, compartidas con cualquier
+otro agente:
+
+@AGENTS.md
+
+Las reglas de código completas están en el §7 de ese archivo, y el §8 dice
+quién vigila cada una. Resumen de lo que no se negocia:
+
+1. Antes de atacar un plan, la historia va escrita primero en `docs/stories/`
+   siguiendo su plantilla (§0). No hay código sin historia.
+2. `npm run check` en verde antes de dar nada por terminado. Si el cambio se ve
+   o se juega, `npm run check:full`.
+3. Three.js está clavado en r128: la API moderna no falla, se ignora en
+   silencio.
+4. Módulos de 300 líneas como mucho, export por nombre, sin clases: el estado
+   vive en fábricas `createAlgo()`.
+5. Todo en español, y en la interfaz sin palabras raras.
+6. Regla nueva, prueba nueva. Si no se puede automatizar, dilo.
+
+
+---
+
+## 0. Antes de atacar un plan
+
+El **primer paso de todo agente antes de tocar código** es escribir en
+`docs/stories/` la historia que va a atacar, siguiendo la plantilla de
+[`docs/stories/README.md`](docs/stories/README.md), y recién después proceder.
+
+- **La historia es el plan.** No existe código sin historia escrita primero:
+  narrativa, criterios de aceptación (cada regla nueva con su contrato),
+  casos límite y la tabla de estimación. Si la historia ya existe en
+  `docs/stories/`, se lee primero y se actualiza su estado en la cabecera.
+- **Estimación antes de empezar.** La tabla de la historia se completa con
+  `Est. hours` cargado y `Started` anotado antes del primer cambio de código;
+  `Finished` y `Actual hours` se rellenan al terminar. Una historia no cierra
+  con la tabla incompleta.
+- **Si el criterio resulta irreal**, se edita la historia (dejando constancia)
+  antes de desviarse: nunca se implementa algo distinto a lo escrito sin que
+  quede registrado en el archivo.
+- **La historia describe comportamiento, no implementación.** Dónde vive cada
+  número o texto se decide al implementar (ver §7.4), no se adelanta aquí.
+
 ---
 
 ## 1. La regla de oro
@@ -27,9 +69,9 @@ No digas "debería funcionar". Aquí se puede comprobar: hazlo.
 
 ## 2. Qué es esto
 
-Juego incremental *cozy* en primera persona. Eres un aldeano viejo: aras,
-siembras y recoges trigo, compras máquinas de vapor que trabajan solas, cumples
-las cuotas del Rey y dejas una herencia antes de morir.
+Juego incremental *cozy* en primera persona. Eres un aldeano: aras,
+siembras y recoges trigo, compras máquinas de vapor que trabajan solas y cumples
+las cuotas del Rey.
 
 - **Stack:** Three.js **r128** + Vite 5, módulos ES nativos. Sin framework, sin
   TypeScript, sin transpilar nada.
@@ -85,7 +127,7 @@ src/
   sky/              cielo, estrellas, luna, estrellas fugaces, nubes
   world/            terreno, granja, paisaje, edificios, vegetación, animales,
                     bichos con nombre, colisiones, ruido con semilla
-  game/             reglas: máquinas, apuntado, tarifas de mejoras, textos
+  game/             reglas: máquinas, apuntado, tarifas, textos
   view/             viewmodel (la mano y las herramientas)
   art/              dibujo procedural de pixel art sobre canvas
   vfx/              partículas 2D, luciérnagas, humo
@@ -98,11 +140,11 @@ docs/architecture.md  cómo encaja cada sistema, con detalle
 Regla de sitio: **lo nuevo va en un módulo nuevo** dentro de la carpeta que le
 toca. `game.js` sólo conecta sistemas; no es donde se escriben.
 
-En `docs/stories/` hay especificaciones funcionales aprobadas pero **todavía no
-implementadas** (el rework de producción física: cintas de verdad y fin del
-depósito común). Léelas antes de tocar máquinas o economía, pero recuerda que
-**lo que está en el código hoy es el depósito común** — no mezcles los dos
-modelos en un mismo cambio.
+En `docs/stories/` vive el plan del juego: la épica 00 y las historias 01–17
+describen el rework de producción física (cintas de verdad y fin del depósito
+común), casi todo ya implementado. **Antes de atacar un cambio, se escribe ahí
+la historia (§0)** siguiendo la plantilla de `docs/stories/README.md`, y se
+consultan las historias que tocan lo mismo antes de tocar máquinas o economía.
 
 ### Cómo añadir una máquina nueva (toca ocho sitios y ninguno avisa)
 
@@ -116,8 +158,6 @@ modelos en un mismo cambio.
 
 Falta uno y no salta ningún error: sin precio, `coins -= undefined` deja el oro
 en `NaN` para el resto de la partida. `npm test` cruza esas tablas y lo caza.
-Con las mejoras pasa igual: una clave en `upDef` sin su nivel inicial en el
-objeto `up` de `game.js` convierte todas las tarifas en `NaN`.
 
 ---
 
@@ -136,11 +176,12 @@ perfectamente y rompe el juego en silencio. → `tests/dom-contract.test.mjs`
 **Los modales van fuera de `#hud`.** `#hud` tiene `pointer-events:none`; un
 botón dentro no recibe clics y no da ningún aviso.
 
-**Sólo hay una ventana abierta a la vez** y todas paran la partida. Quien las
-abre y cierra es `src/ui/panels.js`, que lleva la cuenta: si dos se pisan, el
-jugador se queda sin control y sin entender por qué. (La excepción es el modal
-de final, `#end`, que abre `ui/status.js` porque ya no hay partida a la que
-volver.)
+**Sólo hay una ventana abierta a la vez** y todas pausan al jugador — la
+granja sigue trabajando de fondo (historia 26): la pausa congela la mano y la
+mira, nunca las máquinas. Quien las abre y cierra es `src/ui/panels.js`, que
+lleva la cuenta: si dos se pisan, el jugador se queda sin control y sin
+entender por qué. (La excepción es el modal de final, `#end`, que abre
+`ui/status.js` porque ya no hay partida a la que volver.)
 
 **El HUD ignora el ratón** (`#hud { pointer-events: none }`) para no tapar la
 mira. Los dos botones que viven dentro —`#catBtn` y `#muteBtn`— lo recuperan a
@@ -236,8 +277,9 @@ una clase por concepto), **manda este archivo**.
   proyecto está en `assets.js`, esperando a los modelos opcionales antes de
   arrancar. El bucle es síncrono de principio a fin.
 - **`try/catch` sólo donde el navegador puede negarse**: pointer lock
-  (`game.js`) y el contexto de audio (`audio.js`). Son los tres únicos del
-  proyecto. No se usa para tapar errores propios: si algo falla, que se vea.
+  (`game.js`), el contexto de audio (`audio.js`) y `localStorage`
+  (`game/autoguardado.js` — modo privado o cuota llena: se juega sin guardar).
+  No se usa para tapar errores propios: si algo falla, que se vea.
 
 ### 7.2 Sistemas que se actualizan cada cuadro
 
@@ -307,9 +349,9 @@ Ninguna regla vale si nadie la comprueba. Este es el reparto real:
 | Vigila | Reglas |
 | --- | --- |
 | `npm run lint` | export por nombre · sin clases · sin `var` · `const` si no se reasigna · camelCase · sin tabuladores · sin `console.log`/`debugger`/`alert` · variables e imports muertos · `==` sospechosos |
-| `npm test` | ids y clases del HUD · pasos del tutorial · claves de `STYLE` y `PALETTE` · API de r128 · determinismo del mundo · orden del posprocesado · presupuesto de luces · filtrado de texturas · tablas de máquinas y mejoras · tarifas · imports (existencia y mayúsculas) · módulos huérfanos · nombres de archivo · techo de 300 líneas · módulos ES |
+| `npm test` | ids y clases del HUD · pasos del tutorial · claves de `STYLE` y `PALETTE` · API de r128 · determinismo del mundo · orden del posprocesado · presupuesto de luces · filtrado de texturas · tablas de máquinas · tarifas · imports (existencia y mayúsculas) · módulos huérfanos · nombres de archivo · techo de 300 líneas · módulos ES |
 | `npm run smoke` | que el juego arranque, dibuje y se deje jugar: tutorial, carta del Rey, arar, comprar, colocar, desarmar · techo de draw calls y de luces · suelo de cuadros por segundo · cero errores de JavaScript |
-| Nadie — queda en ti | que los comentarios expliquen el porqué · que los textos suenen a criollo · que los números vayan a `STYLE`/`CFG` · que cada archivo tenga una sola responsabilidad |
+| Nadie — queda en ti | que cada cambio ataque una historia escrita en `docs/stories/` (§0) con su estimación completa · que los comentarios expliquen el porqué · que los textos suenen a criollo · que los números vayan a `STYLE`/`CFG` · que cada archivo tenga una sola responsabilidad |
 
 Si añades una regla nueva, **añade también quién la vigila**. Una regla escrita
 sólo aquí se incumple en tres cambios; y si no se puede automatizar, ponla en la
@@ -325,6 +367,7 @@ sólo aquí se incumple en tres cambios; y si no se puede automatizar, ponla en 
 | algo que se ve o se juega | `npm run check:full` y mira `artifacts/smoke.png` |
 | el HUD (`index.html` o `hud.css`) | `npm test` caza ids y clases; la captura enseña el resto |
 | rendimiento | la prueba de humo imprime draw calls, triángulos y cuadros |
+
 
 ---
 

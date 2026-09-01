@@ -1,6 +1,27 @@
 # Historia 12 — Leña para las calderas (OPCIONAL, recortable)
 
-**Estado:** lista, **baja prioridad** · **Dependencias:** 05 · **Épica:** 00-epica-produccion-fisica
+**Estado:** retirada (2026-08-16) · **Dependencias:** 05 · **Épica:** 00-epica-produccion-fisica
+
+> **Nota de retirada (2026-08-16).** Se implementó y después se decidió
+> quitarla, ejerciendo la cláusula de recorte prevista abajo («se puede
+> recortar sin tocar ninguna otra historia»). Motivo: el mantenimiento
+> continuo no aportaba lo que costaba en atención del jugador. La retirada
+> borró la leña de `CFG`, tablas de máquinas, producción, taller, fichas,
+> HUD, relato `sinLena`, `tests/lena.test.mjs` y el paso de humo de las
+> calderas. La implementación nunca llegó a confirmarse en git (todo el
+> rework estaba sin commit), así que no queda en ningún historial: si se
+> quisiera recuperar, este documento es la especificación desde la que
+> reimplementar.
+
+> **Notas de ejecución (2026-08-16).** Enmienda a la decisión 2: la «boca
+> propia» física no cabe — la pastelería ya usa sus cuatro lados. Regla final,
+> contratada: las máquinas de vapor **distinguen la leña en sus bocas de
+> entrada normales** (opción prevista en los casos límite) y todas se
+> recargan **en mano** con un clic; la cosechadora, al no tener entrada, sólo
+> en mano. `vaciar()` no devuelve la leña de la caldera: la reserva inicial es
+> gratis y devolverla permitiría cultivar leña poniendo y quitando máquinas.
+> Números iniciales: fajo de 6 por 12 de oro, reserva de 20, una leña cada 8
+> ciclos de trabajo (~0,25 de oro por ciclo, muy por debajo de todo margen).
 
 > Fase opcional final del diseño aprobado. Se puede recortar sin tocar
 > ninguna otra historia: nada de las 01–11 depende de ésta.
@@ -56,22 +77,24 @@ alimentar, y un motivo más para mirar el humo.
 - Árboles talables, hachas o cualquier mecánica de tala (los árboles del
   mundo son decorado y sprites; no se tocan). Combustibles alternativos.
 
-## Preguntas abiertas
+## Decisiones
 
-1. Origen de la leña (compra por lotes vs. cobertizo productor): decisión de
-   `product-strategist`; la compra por lotes es el defecto propuesto por ser
-   recortable y no añadir construcciones.
-2. ¿Boca de leña propia o entrada compartida? Propuesta: boca propia pequeña,
-   visualmente distinta, para no ensuciar la regla «cada boca, su insumo» de
-   la pastelería. Confirmar al detallar el arte.
+1. La leña se obtiene por **compra por lotes** en el taller, sin cobertizo
+   productor: es la variante recortable, no añade construcciones y mantiene a
+   esta historia como opcional de verdad. Decidido en conversación
+   (2026-08-15).
+2. Cada máquina de vapor lleva **boca de leña propia**, pequeña y
+   visualmente distinta de las bocas de insumo, para no ensuciar la regla
+   «cada boca, su insumo» que enseña la pastelería. El detalle visual lo fija
+   el implementador al hacer el arte. Decidido en conversación (2026-08-15).
 
 ## Estimación
 
 | Milestone | Est. hours | Started | Finished | Actual hours | Notes |
 |---|---|---|---|---|---|
-| Leña como objeto + origen (defecto: compra por lotes) | 2 | | | | |
-| Reserva y consumo por máquina + parada sin leña | 2.5 | | | | |
-| Equilibrio inicial + contrato de margen | 1.5 | | | | |
-| Historia introductoria, fichas, textos | 1 | | | | |
-| `check:full` y captura | 1 | | | | |
-| **Total** | **8** | | | | |
+| Leña como objeto + origen (defecto: compra por lotes) | 2 | 2026-08-16 03:50 | 2026-08-16 04:00 | 0.2 | fajo a las manos (`lote:true` en la ficha); viaja y se vende como todo |
+| Reserva y consumo por máquina + parada sin leña | 2.5 | 2026-08-16 03:56 | 2026-08-16 04:06 | 0.2 | `VAPOR`+`quemar()` en produccion.js; estado `sinLena` en ficha y humo |
+| Equilibrio inicial + contrato de margen | 1.5 | 2026-08-16 04:04 | 2026-08-16 04:10 | 0.1 | coste/ciclo < 20% del margen de cada máquina (contrato) |
+| Historia introductoria, fichas, textos | 1 | 2026-08-16 04:00 | 2026-08-16 04:08 | 0.1 | `STORIES.sinLena`, una sola vez |
+| `check:full` y captura | 1 | 2026-08-16 04:10 | 2026-08-16 04:20 | 0.2 | 21/21; el humo vacía calderas por arnés y verifica aviso + relato |
+| **Total** | **8** | 2026-08-16 03:50 | 2026-08-16 04:20 | 0.8 | implementado por agente; horas reales = tiempo de pared |

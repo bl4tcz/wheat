@@ -82,8 +82,27 @@ async function run() {
     if (after.frames <= before.frames) throw new Error('el bucle se paró al redimensionar');
   });
 
+  /* La captura final mira hacia la línea montada por la prueba: es el estado
+     que un humano quiere revisar de un vistazo. */
+  await page.evaluate(() => window.__harness?.debug?.focusFarm?.(0.6, -0.24));
+  await page.waitForTimeout(400);
   const shot = join(SHOTS, 'smoke.png');
   await page.screenshot({ path: shot });
+
+  /* La pastelería (historia 18) merece su propio encuadre: el plano único no
+     la alcanza. Se restaura el ancho de captura y se apunta al escaparate. */
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.evaluate(() => window.__harness?.debug?.focusWorld?.(-15.4, 6.6));
+  await page.waitForTimeout(400);
+  const shotPasteleria = join(SHOTS, 'smoke-pasteleria.png');
+  await page.screenshot({ path: shotPasteleria });
+
+  /* La aldea (historia 22) tiene su propio encuadre: la plaza empedrada con el
+     mercado, las casas orgánicas y el humo de las chimeneas. */
+  await page.evaluate(() => window.__harness?.debug?.focusWorld?.(0, -30, 15));
+  await page.waitForTimeout(400);
+  const shotAldea = join(SHOTS, 'smoke-aldea.png');
+  await page.screenshot({ path: shotAldea });
 
   await step('no hubo errores de JavaScript', async () => {
     const all = [...pageErrors, ...consoleErrors];
@@ -93,7 +112,7 @@ async function run() {
   await context.close();
   await browser.close();
   await server.close();
-  return shot;
+  return `${shot}\n  ${shotPasteleria}\n  ${shotAldea}`;
 }
 
 const shot = await run().catch((error) => {

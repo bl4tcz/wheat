@@ -59,11 +59,29 @@ export const PALETTE = {
   window:     0xffb43c,
   pane:       0xc9862a,   // cristal: más apagado que la luz, o la fachada se lava
   flour:      0xf0e6c8,
+  /* Colorways del toldo de cada puesto del mercado (claro y oscuro): el color
+     del rayado dice qué vende cada uno antes de leer nada. */
+  toldoTrigo: [0xe6b05a, 0xb0802a],
+  toldoHarina:[0xf4ecd6, 0xdcc9a0],
+  toldoTorta: [0xf29bb6, 0xd06a8c],
   danger:     0xe0362a,
   place:      0x4cff6a,
   reject:     0xff4040,
-  preview:    0x7cc98a,   // cobertura de siega/siembra: guía, no protagonista
+  preview:    0x7cc98a,   // cobertura de recogida/siembra: guía, no protagonista
   previewWarm:0xd8b76a,
+  /* Objetos sobre las cintas, en orden trigo / harina / pan / huevo / leche /
+     tarta / fruta / mermelada / queso / festín: saturados para leerse en
+     marcha y de noche. Los cuatro últimos son el segundo acto (historias
+     30–33): manzana roja, mermelada ámbar, queso amarillo, festín dorado. */
+  cintaItems: [0xffc41f, 0xf0e6c8, 0xd1822f, 0xfff2d8, 0xdff2ee, 0xe06a8a,
+    0xd94f3d, 0xd77a1e, 0xf2c14e, 0xffd23f],
+  /* Acentos de geometría de los objetos de cinta: la paja del trigo, la costra
+     de los cortes del pan, la franja del cartón y la crema y cereza de la tarta. */
+  paja: 0xc99454,
+  costra: 0x7a3f1c,
+  lecheBanda: 0x57a8c9,
+  tartaCrema: 0xfff1da,
+  tartaCereza: 0xc9332c,
 
   /* --- flores y animales: manchas de color en la penumbra --- */
   petals:     [0xe8e2d0, 0xe8c44a, 0xd9584a, 0xa87ad9, 0xe0876a],

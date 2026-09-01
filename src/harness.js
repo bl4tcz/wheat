@@ -9,7 +9,7 @@
    pisa los contadores del anterior: al acabar el cuadro renderer.info sólo
    recuerda el último quad a pantalla. Por eso se envuelve render() y se anota
    únicamente la pasada que dibuja la escena real. */
-function watchRender(renderer, scene) {
+export function watchRender(renderer, scene) {
   const drawn = { frames: 0, drawCalls: 0, triangles: 0 };
   const render = renderer.render.bind(renderer);
   renderer.render = (renderedScene, camera) => {

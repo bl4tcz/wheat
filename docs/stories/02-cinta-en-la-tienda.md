@@ -1,6 +1,13 @@
 # Historia 02 — La cinta en la tienda: colocarla, rotarla y ver moverse el trigo
 
-**Estado:** lista · **Dependencias:** 01 · **Épica:** 00-epica-produccion-fisica
+**Estado:** hecha · **Dependencias:** 01 · **Épica:** 00-epica-produccion-fisica
+
+> **Notas de ejecución (2026-08-16).** Se implementó después de la 03 (las
+> manos que esta historia usa para echar nacen allí). Las cintas son registros
+> de máquina (`type:'cinta'`) para heredar gratis colocación, apuntado,
+> desarme con reembolso y compra repetida con la rueda; no estorban al andar
+> (sin radio de colisión) y el clic izquierdo sobre ellas echa o recoge
+> (`game/trabajo.js`, extraído de `game.js` para respetar el techo de 300).
 
 ## Narrativa
 
@@ -72,9 +79,9 @@ conectan en historias posteriores.
 
 | Milestone | Est. hours | Started | Finished | Actual hours | Notes |
 |---|---|---|---|---|---|
-| Colocación con rotación y vista previa | 2 | | | | |
-| Dibujo de cinta y objetos instanciados (`src/world/`) | 2.5 | | | | |
-| Echar y recoger a mano sobre la cinta | 1 | | | | |
-| Ficha de tienda, textos y contratos | 1 | | | | |
-| `check:full` y revisión de la captura | 0.5 | | | | |
-| **Total** | **7** | | | | |
+| Colocación con rotación y vista previa | 2 | 2026-08-15 23:57 | 2026-08-16 00:04 | 0.1 | rueda→dirección en `machines.js`; cobertura enseña el cuadro destino |
+| Dibujo de cinta y objetos instanciados (`src/world/`) | 2.5 | 2026-08-16 00:00 | 2026-08-16 00:06 | 0.1 | `world/cinta-mesh.js`: chevrones emisivos + InstancedMesh con tope |
+| Echar y recoger a mano sobre la cinta | 1 | 2026-08-16 00:02 | 2026-08-16 00:08 | 0.1 | `trabajo.cinta()`; al desarmar, el objeto vuelve a las manos |
+| Ficha de tienda, textos y contratos | 1 | 2026-08-16 00:08 | 2026-08-16 00:12 | 0.1 | contrato de ficha sin palabras raras en `tests/cintas.test.mjs` |
+| `check:full` y revisión de la captura | 0.5 | 2026-08-16 00:12 | 2026-08-16 00:25 | 0.2 | 19/19; el humo coloca dos cintas con puntería determinista del arnés |
+| **Total** | **7** | 2026-08-15 23:57 | 2026-08-16 00:25 | 0.6 | implementado por agente; horas reales = tiempo de pared |

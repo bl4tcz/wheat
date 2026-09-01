@@ -14,7 +14,7 @@
   html,body{width:100%;height:100%;overflow:hidden;background:#0a0e1c;
     font-family:"VT323",monospace;color:var(--ink);user-select:none;cursor:default;
     -webkit-font-smoothing:none;font-smooth:never;text-rendering:optimizeSpeed}
-  h1,h2,.card h2,#gate h1,#story h2,#end h2,#edT{font-family:"Press Start 2P",monospace;line-height:1.5}
+  h1,h2,.card h2,#gate h1,#story h2{font-family:"Press Start 2P",monospace;line-height:1.5}
   /* el canvas se dibuja a resolución interna baja y se escala por vecino
      más cercano: de ahí el pixelado de todo el render 3D */
   canvas{display:block;position:fixed;inset:0;width:100%;height:100%;
@@ -54,61 +54,41 @@
     box-shadow:5px 5px 0 var(--edge),inset 0 0 0 2px var(--panel-3);color:var(--gold)}
   .chip.purse .sw{width:20px;height:20px}
   .chip.pop{animation:chippop .32s steps(3)}
+  /* el marcador de graneros sólo existe cuando hay graneros */
+  #chGranero{display:none}#chGranero.show{display:flex}
   @keyframes chippop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
   .sw{width:12px;height:12px;display:inline-block;box-shadow:0 0 0 2px #000}
   .c-coin{background:var(--gold);box-shadow:0 0 0 2px #000,inset -3px -3px 0 var(--gold-dark)}
   .c-wheat{background:#ffc41f;box-shadow:0 0 0 2px #000,inset -3px -3px 0 #a2780d}
   .c-flour{background:#f0e6c8;box-shadow:0 0 0 2px #000,inset -3px -3px 0 #9c9a7d}
   .c-bread{background:#d1822f;box-shadow:0 0 0 2px #000,inset -3px -3px 0 #834a13}
+  /* huevo, leche y tarta: los mismos colores que llevan sobre la cinta */
+  .c-egg{background:#fff2d8;box-shadow:0 0 0 2px #000,inset -3px -3px 0 #c9a86a}
+  .c-milk{background:#dff2ee;box-shadow:0 0 0 2px #000,inset -3px -3px 0 #57a8c9}
+  .c-cake{background:#e06a8a;box-shadow:0 0 0 2px #000,inset -3px -3px 0 #c9332c}
+  /* mermelada, queso y festín: los mismos colores que llevan sobre la cinta */
+  .c-jam{background:#d77a1e;box-shadow:0 0 0 2px #000,inset -3px -3px 0 #8a4610}
+  .c-cheese{background:#f2c14e;box-shadow:0 0 0 2px #000,inset -3px -3px 0 #a2780d}
+  .c-feast{background:#ffd23f;box-shadow:0 0 0 2px #000,inset -3px -3px 0 #a2780d}
   .floatn{position:absolute;font-family:"Press Start 2P",monospace;font-size:13px;color:var(--gold);
     text-shadow:2px 2px 0 #000;pointer-events:none;z-index:6}
 
-  #agewrap{position:absolute;top:14px;right:14px;width:230px;text-align:right}
-  #agewrap .lab{font-size:9px;letter-spacing:1px;font-family:"Press Start 2P",monospace;color:var(--ink-dim);text-shadow:2px 2px 0 #000}
-  #agebar{height:14px;background:var(--panel-2);overflow:hidden;margin-top:6px;border:3px solid var(--edge);box-shadow:3px 3px 0 var(--edge)}
-  /* bandas duras: al encogerse la barra el rojo se acerca al borde */
-  #agebar>i{display:block;height:100%;width:100%;transition:width .4s steps(8);
-    background:linear-gradient(90deg,var(--green) 0 40%,var(--gold) 40% 72%,var(--red) 72% 100%)}
-  #tier{font-size:9px;margin-top:8px;font-family:"Press Start 2P",monospace;text-shadow:2px 2px 0 #000}
-
-  /* salto de herencia: el hito no puede pasar desapercibido en una esquina */
-  #tierUp{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(.6);
-    text-align:center;opacity:0;pointer-events:none}
-  #tierUp.show{animation:tierup 2.8s steps(12) forwards}
-  #tierUp .tuLab{font-family:"Press Start 2P",monospace;font-size:10px;color:var(--ink-dim);
-    text-shadow:3px 3px 0 #000;margin-bottom:14px;letter-spacing:1px}
-  #tierUp .tuName{font-family:"Press Start 2P",monospace;font-size:26px;color:var(--gold);
-    text-shadow:5px 5px 0 #000,0 0 22px var(--gold)}
-  @keyframes tierup{
-    0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}
-    14%{opacity:1;transform:translate(-50%,-50%) scale(1.22)}
-    24%{transform:translate(-50%,-50%) scale(1)}
-    78%{opacity:1;transform:translate(-50%,-50%) scale(1)}
-    100%{opacity:0;transform:translate(-50%,-58%) scale(1.05)}}
-
-  /* tutorial: enmarca un trozo del HUD y lo explica al lado */
-  #tutorial{position:fixed;inset:0;z-index:12;display:none;background:#080a14d0;pointer-events:auto}
-  #tutorial.show{display:block}
-  #tuBox{position:absolute;border:3px solid var(--gold);pointer-events:none;
-    box-shadow:0 0 0 3px #000,0 0 0 6px var(--gold),0 0 26px 6px #ffd23f55;
-    animation:tubox .9s steps(2) infinite}
-  @keyframes tubox{0%,100%{opacity:1}50%{opacity:.55}}
-  #tuCard{position:absolute;width:340px;background:var(--panel);border:3px solid var(--edge);
-    box-shadow:6px 6px 0 var(--edge),inset 0 0 0 2px var(--panel-3);padding:14px 15px}
-  #tuCard b{display:block;font-family:"Press Start 2P",monospace;font-size:11px;color:var(--gold);
-    line-height:1.6;margin-bottom:9px}
-  #tuCard p{font-size:18px;line-height:1.2;color:var(--ink)}
-  #tuCard .tuFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px}
-  #tuCard .tuFoot span{font-family:"Press Start 2P",monospace;font-size:9px;color:var(--ink-dim)}
-  #tuNext{background:var(--panel-3);color:var(--ink);border:3px solid var(--edge);
-    box-shadow:4px 4px 0 var(--edge);padding:9px 13px;font-family:"Press Start 2P",monospace;
-    font-size:9px;cursor:pointer}
-  #tuNext:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--edge)}
-  /* saltar es secundario: se ve, pero no compite con "Siguiente" */
-  #tuSkip{background:none;color:var(--ink-dim);border:2px solid var(--line);
-    padding:8px 10px;font-family:"Press Start 2P",monospace;font-size:8px;cursor:pointer}
-  #tuSkip:hover{color:var(--ink);border-color:var(--ink-dim)}
-  #tuSkip:active{transform:translate(1px,1px)}
+  /* guía de bienvenida (historia 38): tira fija que informa sin capturar el
+     ratón; por eso vive fuera del #hud y no recibe clics */
+  #coach{position:fixed;left:14px;bottom:78px;z-index:9;max-width:330px;display:none;
+    background:var(--panel);border:3px solid var(--edge);
+    box-shadow:5px 5px 0 var(--edge),inset 0 0 0 2px var(--panel-3);
+    padding:12px 14px;pointer-events:none}
+  #coach.show{display:block;animation:coachin .2s steps(3)}
+  @keyframes coachin{0%{transform:translateX(-14px);opacity:0}100%{transform:translateX(0);opacity:1}}
+  #coach b{font-family:"Press Start 2P",monospace;font-size:10px;color:var(--gold);line-height:1.6}
+  #coach #coachStep{font-family:"Press Start 2P",monospace;font-size:8px;color:var(--ink-dim);margin-left:8px}
+  #coach p{font-size:17px;line-height:1.2;color:var(--ink);margin-top:8px}
+  /* la bienvenida reusa .veil/.card/.closebtn; sólo "saltar" es secundario */
+  #wcSkip{margin-top:12px;margin-left:10px;background:none;color:var(--ink-dim);border:2px solid var(--line);
+    padding:10px 12px;font-family:"Press Start 2P",monospace;font-size:8px;cursor:pointer;pointer-events:auto}
+  #wcSkip:hover{color:var(--ink);border-color:var(--ink-dim)}
+  #wcSkip:active{transform:translate(1px,1px)}
 
   /* llamada de atención cuando ya se puede comprar la primera máquina */
   @keyframes urge{0%,100%{box-shadow:4px 4px 0 var(--edge)}50%{box-shadow:4px 4px 0 var(--edge),0 0 0 4px var(--gold)}}
@@ -141,9 +121,21 @@
     display:flex;align-items:baseline;gap:7px}
   #inspect .rate b{font-family:"Press Start 2P",monospace;font-size:14px;color:var(--green)}
   #inspect .rate span{font-size:15px;color:var(--ink-dim)}
+  /* el consumo: en dorado, el color de las bocas de entrada; oculto en las
+     piezas que no comen */
+  #inspect .rate.come{display:none;margin-top:6px}
+  #inspect .rate.come.show{display:flex}
+  #inspect .rate.come b{color:var(--gold)}
+  /* la entrega: en verde, como la salida; oculta en las máquinas sin ritmo
+     de salida (el granero lo cuenta en la descripción) */
+  #inspect .rate.entrega{display:none;margin-top:6px}
+  #inspect .rate.entrega.show{display:flex}
+  #inspect .rate.entrega b{color:var(--green)}
   #inspect .st{display:inline-block;margin-top:9px;font-family:"Press Start 2P",monospace;font-size:8px;padding:4px 8px;border:2px solid var(--edge)}
   #inspect .st.work{background:var(--green);color:#0b2107}
   #inspect .st.idle{background:var(--panel-3);color:var(--ink-dim)}
+  /* atascada: rojo de peligro — es la parada que el jugador debe arreglar */
+  #inspect .st.jam{background:var(--red);color:#fff}
 
   /* barra de cuota: hito del Rey, arriba y en el centro, tipo barra de jefe */
   #boss{position:absolute;left:50%;top:52px;width:min(62%,560px);text-align:center;
@@ -158,18 +150,10 @@
     background:repeating-linear-gradient(90deg,#0000 0 24px,#00000066 24px 27px)}
   #boss .brow{display:flex;justify-content:space-between;margin-top:6px;
     font-family:"Press Start 2P",monospace;font-size:9px;text-shadow:2px 2px 0 #000}
-  #boss .btime{height:8px;background:var(--panel-2);border:2px solid var(--edge);margin-top:6px;overflow:hidden}
-  #boss .btime>i{display:block;height:100%;width:100%;background:var(--flame)}
   @keyframes bosshit{0%{transform:scale(1)}30%{transform:scale(1.05)}100%{transform:scale(1)}}
   @keyframes hitflash{0%{background:#fff}100%{background:var(--gold)}}
   #boss.hit .bbar{animation:bosshit .28s steps(4)}
   #boss.hit .bbar>i{animation:hitflash .3s steps(3)}
-  @keyframes crit{0%,100%{opacity:1}50%{opacity:.3}}
-  @keyframes shake{0%,100%{transform:translate(-50%,0)}25%{transform:translate(calc(-50% - 3px),1px)}
-    75%{transform:translate(calc(-50% + 3px),-1px)}}
-  #boss.critical.show{animation:shake .3s steps(2) infinite}
-  #boss.critical .btime>i{background:var(--red);animation:crit .5s steps(2) infinite}
-  #boss.critical .btitle{color:var(--red);animation:crit .5s steps(2) infinite}
 
   /* La carta del Rey es el momento en que te dan un objetivo: en una esquina
      nadie la leía. Ahora para el juego y hay que cerrarla. */
@@ -198,6 +182,9 @@
   .card h2{font-size:15px;margin-bottom:12px;color:var(--gold);text-shadow:3px 3px 0 #000}
   .card .sub{font-size:17px;color:var(--ink-dim);margin-bottom:16px;line-height:1.2}
   .catcols{display:flex;gap:16px;flex-wrap:wrap}.catcol{flex:1 1 200px}
+  /* con el catálogo ya largo, la lista rueda y el botón de volver no se escapa
+     de la pantalla */
+  #machShop{max-height:56vh;overflow-y:auto;padding-right:6px}
   .catcol h3{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-dim);margin-bottom:10px;
     display:flex;align-items:center;gap:7px;font-family:"Press Start 2P",monospace}
   .catcol h3::before{content:"";width:9px;height:9px;background:var(--gold);box-shadow:0 0 0 2px #000}
@@ -217,20 +204,6 @@
   .item .pr{background:var(--gold);color:#2a1e00;padding:4px 7px;font-family:"Press Start 2P",monospace;font-size:9px;
     white-space:nowrap;border:2px solid var(--edge);box-shadow:inset -3px -3px 0 var(--gold-dark)}
   .item.glow{animation:g 1s steps(2) infinite}@keyframes g{0%,100%{outline:0 solid #0000}50%{outline:4px solid var(--gold)}}
-  /* elección de mejora tras cada cuota: dos cartas, una sola se queda */
-  #choice .card{max-width:660px;text-align:center}
-  .choices{display:flex;gap:14px;margin-top:4px}
-  .pick{flex:1;background:var(--panel-3);border:3px solid var(--edge);box-shadow:5px 5px 0 var(--edge);
-    padding:16px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px}
-  .pick:hover{background:#2e3559}
-  .pick:active{transform:translate(2px,2px);box-shadow:3px 3px 0 var(--edge)}
-  .pick .ico{width:48px;height:48px;display:flex;align-items:center;justify-content:center;
-    background:var(--panel-2);border:2px solid var(--edge);color:var(--gold)}
-  .pick .ico svg{width:27px;height:27px}
-  .pick b{font-family:"Press Start 2P",monospace;font-size:10px;line-height:1.7}
-  .pick small{font-size:16px;color:var(--ink-dim);line-height:1.15}
-  .pick .lvl{font-family:"Press Start 2P",monospace;font-size:8px;color:var(--gold);
-    background:var(--panel-2);border:2px solid var(--edge);padding:4px 8px}
   .closebtn{margin-top:16px;background:var(--panel-3);color:var(--ink);border:3px solid var(--edge);
     box-shadow:4px 4px 0 var(--edge);padding:11px 16px;font-family:"Press Start 2P",monospace;font-size:10px;cursor:pointer}
   .closebtn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--edge)}
@@ -242,10 +215,31 @@
   #gate .k{background:var(--panel-2);color:var(--ink);padding:6px 9px;font-size:8px;
     border:2px solid var(--edge);font-family:"Press Start 2P",monospace}
   #gate .go{font-size:11px;color:var(--gold);margin-top:14px;font-family:"Press Start 2P",monospace;animation:pulse 1s steps(2) infinite}
+  /* El botón de resetear sólo asoma en pausa (no en la portada nueva). */
+  #gateReset{display:none;margin-top:20px;background:var(--panel-3);color:var(--ink-dim);border:3px solid var(--edge);
+    font-family:"VT323",monospace;font-size:16px;padding:7px 14px;cursor:pointer;pointer-events:auto}
+  #gate.paused #gateReset{display:inline-block}
+  #gateReset:hover{border-color:var(--red);color:var(--red)}
+  /* Mantener-para-confirmar: la barra roja se llena en 5 s bajo el texto. */
+  #reset .card{text-align:center;max-width:480px}
+  #resetHold{position:relative;overflow:hidden;margin-top:16px;width:100%;cursor:pointer;pointer-events:auto;
+    background:var(--panel-2);color:var(--ink);border:3px solid var(--red);font-family:"VT323",monospace;
+    font-size:17px;padding:12px 16px;touch-action:none;user-select:none}
+  #resetHold>i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--red);opacity:.55}
+  #resetHold.holding>i{width:100%;transition:width 5s linear}
+  #resetHold>span{position:relative}
   @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
-  #story p{font-size:19px;line-height:1.25;margin-bottom:16px}#story .card,#end .card{max-width:540px}
-  #end .card{text-align:center}#end h2{font-size:17px}#end p{font-size:19px;line-height:1.25;margin-bottom:18px}
-  #end .num{font-family:"Press Start 2P",monospace;font-size:10px;color:var(--gold)}
+  #story p{font-size:19px;line-height:1.25;margin-bottom:16px}#story .card{max-width:540px}
+  /* la felicitación final: viste como la portada, con el sello del Rey en oro */
+  #fin .card{text-align:center;max-width:560px;position:relative;overflow:visible}
+  #fin h1{font-size:19px;color:var(--gold);margin-bottom:14px;text-shadow:4px 4px 0 #000}
+  #fin .tag{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--flame);margin-bottom:18px;font-family:"Press Start 2P",monospace}
+  #fin p{font-size:19px;line-height:1.25;margin-bottom:8px}
+  #fin .seal{position:absolute;right:-32px;top:-32px;width:48px;height:48px;
+    background:var(--gold);display:flex;align-items:center;justify-content:center;
+    color:#2a1e00;border:4px solid var(--edge);box-shadow:4px 4px 0 var(--edge);
+    animation:sealin .45s steps(4)}
+  #fin .seal svg{width:26px;height:26px;stroke:#2a1e00}
   /* Los avisos van abajo, sobre la herramienta: arriba caían justo encima de
      la barra del Rey y la tapaban por completo. */
   .flash{position:fixed;bottom:78px;left:50%;transform:translateX(-50%) translateY(10px);z-index:8;

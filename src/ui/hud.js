@@ -74,29 +74,36 @@ export function setPrompt(text, extra) {
   node.className = `mono${text ? ' show' : ''}${extra ? ` ${extra}` : ''}`;
 }
 
-/* Ficha de la máquina apuntada. */
-export function showInspect({ name, description, rate, unit, working }) {
+/* Ficha de la máquina apuntada. Tres paradas distintas, tres avisos: sin
+   material no es lo mismo que atascada, y el jugador arregla cada una
+   mirando un extremo distinto de su línea. */
+const ESTADOS = {
+  trabaja: ['Trabajando…', 'work'],
+  espera: ['En espera', 'idle'],
+  sinMaterial: ['Sin material', 'idle'],
+  atascada: ['Atascada — libera su salida', 'jam'],
+};
+
+export function showInspect({ name, description, rate, unit, estado, come }) {
   el('insName').textContent = name;
   el('insDesc').textContent = description;
-  el('insRate').textContent = rate;
-  el('insUnit').textContent = unit;
+  /* La fila de entrega se oculta entera en las máquinas sin ritmo de salida
+     (el granero ya dice lo que guarda en la descripción); el número se queda
+     en blanco cuando no hay cantidad (la carreta "vende todo lo que llega"). */
+  el('insRateRow').classList.toggle('show', Boolean(unit));
+  el('insRate').textContent = rate || '';
+  el('insUnit').textContent = unit || '';
+  /* La línea del consumo sólo sale en las máquinas que comen. */
+  el('insComeRow').classList.toggle('show', Boolean(come));
+  el('insCome').textContent = come ? come.n : '';
+  el('insComeU').textContent = come ? come.unit : '';
+  const [texto, clase] = ESTADOS[estado] || ESTADOS.espera;
   const state = el('insSt');
-  state.textContent = working ? 'Trabajando…' : 'En espera';
-  state.className = `st ${working ? 'work' : 'idle'}`;
+  state.textContent = texto;
+  state.className = `st ${clase}`;
   el('inspect').classList.add('show');
 }
 
 export function hideInspect() {
   el('inspect').classList.remove('show');
-}
-
-/* Subir de herencia es el hito largo de la partida: se anuncia en el centro,
-   no en una esquina donde nadie lo vería. */
-export function celebrateTier(name) {
-  const node = el('tierUp');
-  el('tierUpName').textContent = name;
-  node.classList.remove('show');
-  void node.offsetWidth;
-  node.classList.add('show');
-  sfx('fanfare');
 }

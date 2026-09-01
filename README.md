@@ -1,8 +1,7 @@
 # El Legado del Viejo — v1 (proyecto de producción)
 
-Incremental cozy en primera persona: eres un aldeano viejo que trabaja su
-granja de trigo, automatiza con máquinas de vapor y debe dejar una herencia
-antes de morir mientras cumple las cuotas del Rey.
+Incremental cozy en primera persona: eres un aldeano que trabaja su
+granja de trigo, automatiza con máquinas de vapor y cumple las cuotas del Rey.
 
 Stack: **Three.js + Vite** (ES modules). El juego corre con **modelos y música
 procedurales de respaldo**, y usa **assets reales (GLTF / audio)** en cuanto los
@@ -72,11 +71,11 @@ legado-del-viejo/
 Fuentes con licencia (CC0/gratis o comercial) en cada README de `public/assets/`.
 
 ## Tuneo del juego
-- `src/config.js` — `CFG`: economía, entregas del Rey, durezas de tierra,
-  duración de la partida y tamaños del mundo.
-- `src/game/definitions.js` — `upDef` (mejoras), `machDef` (máquinas) y todos
-  los textos que lee el jugador.
-- `src/game/rates.js` — qué cambia cada mejora, en funciones puras.
+- `src/config.js` — `CFG`: economía, entregas del Rey, durezas de tierra y
+  tamaños del mundo.
+- `src/game/definitions.js` — `machDef` (máquinas) y todos los textos que lee
+  el jugador.
+- `src/game/rates.js` — las tarifas del juego, en constantes y funciones puras.
 
 ## Tuneo del estilo gráfico
 El look retro (low-poly + pixel + noche) se controla desde dos archivos:

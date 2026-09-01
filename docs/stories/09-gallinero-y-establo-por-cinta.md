@@ -1,6 +1,12 @@
 # Historia 09 — Gallinero y establo por cinta: se acabó el acarreo del corral
 
-**Estado:** lista · **Dependencias:** 05 y 08 · **Épica:** 00-epica-produccion-fisica
+**Estado:** hecha · **Dependencias:** 05 y 08 · **Épica:** 00-epica-produccion-fisica
+
+> **Notas de ejecución (2026-08-16).** Los puertos viven en
+> `game/produccion.js` y sólo mueven (comedero/nido ↔ cintas); el ritmo sigue
+> íntegro en `vivos.js`, a reloj, y hay contrato que compara conectado vs. a
+> mano. Los corrales siempre tuvieron rotación al colocarse, así que el caso
+> «sin rotación» del criterio 5 no existe en la práctica.
 
 ## Narrativa
 
@@ -55,8 +61,8 @@ Ninguna.
 
 | Milestone | Est. hours | Started | Finished | Actual hours | Notes |
 |---|---|---|---|---|---|
-| Puertos de corral sobre el motor (entrada/salida) | 2 | | | | |
-| Vista previa de lados + coexistencia con fase manual | 1.5 | | | | |
-| Contratos | 1 | | | | |
-| `check:full` y captura | 0.5 | | | | |
-| **Total** | **5** | | | | |
+| Puertos de corral sobre el motor (entrada/salida) | 2 | 2026-08-16 02:40 | 2026-08-16 02:46 | 0.1 | en `produccion.js`; el ritmo queda en `vivos.js` sin tocar |
+| Vista previa de lados + coexistencia con fase manual | 1.5 | 2026-08-16 02:44 | 2026-08-16 02:48 | 0.05 | cobertura frío/cálido compartida con las transformadoras |
+| Contratos | 1 | 2026-08-16 02:48 | 2026-08-16 02:52 | 0.1 | 4 contratos nuevos en `tests/vivos.test.mjs` (incluido ritmo idéntico) |
+| `check:full` y captura | 0.5 | 2026-08-16 02:52 | 2026-08-16 02:58 | 0.1 | 20/20; el corral del humo sale con sus dos cintas |
+| **Total** | **5** | 2026-08-16 02:40 | 2026-08-16 02:58 | 0.35 | implementado por agente; horas reales = tiempo de pared |

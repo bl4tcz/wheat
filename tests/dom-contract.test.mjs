@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { matchAll, readCss, readHtml, sourceFiles, stripComments } from './helpers/project.mjs';
-import { TUTORIAL } from '../src/ui/tutorial-steps.js';
 
 /* El HUD vive en index.html y el juego lo maneja por id y por clase. Es el
    punto donde más fácil se rompe todo: se renombra un id en el HTML, el juego
@@ -40,22 +39,18 @@ test('todo id que el juego busca existe en index.html', () => {
   assert.deepEqual(report(missing), [], `ids que el juego busca y el HTML no tiene:\n  ${report(missing).join('\n  ')}`);
 });
 
-/* Vale cualquier selector que empiece por id, incluido `#agebar>i`. */
+/* Vale cualquier selector que empiece por id, incluido `#bossBar`. */
 test('todo querySelector de id apunta a un id que existe en index.html', () => {
   const missing = referencesIn(/querySelector(?:All)?\(\s*['"]#([A-Za-z0-9_-]+)/g)
     .filter(({ id }) => !idSet.has(id));
   assert.deepEqual(report(missing), [], `selectores rotos:\n  ${report(missing).join('\n  ')}`);
 });
 
-/* Cada paso del tutorial enmarca un trozo del HUD por id; si ese id desaparece
-   el paso se salta en silencio y el jugador nuevo se queda sin explicación. */
-test('cada paso del tutorial apunta a un id que existe', () => {
-  const missing = TUTORIAL.filter((step) => !idSet.has(step.target)).map((step) => `#${step.target}`);
-  assert.deepEqual(missing, [], `pasos del tutorial sin destino: ${missing.join(', ')}`);
-});
-
-test('el tutorial conserva sus controles', () => {
-  for (const id of ['tutorial', 'tuBox', 'tuCard', 'tuTitle', 'tuText', 'tuStep', 'tuNext', 'tuSkip']) {
+/* La guía de bienvenida (historia 38) escribe en estos ids cada cuadro; si uno
+   desaparece, el jugador nuevo se queda sin la explicación paso a paso y no
+   salta ningún error de compilación. */
+test('la guía y la bienvenida conservan sus controles', () => {
+  for (const id of ['coach', 'coachTitle', 'coachStep', 'coachText', 'welcome', 'wcT', 'wcB', 'wcGo', 'wcSkip']) {
     assert.ok(idSet.has(id), `falta #${id} en index.html`);
   }
 });
@@ -80,7 +75,7 @@ test('los modales viven fuera del #hud', () => {
   assert.ok(hudStart >= 0, 'no se encuentra el #hud en index.html');
   const hud = html.slice(hudStart, closingTag(html, hudStart));
   const modals = matchAll(html, /<div[^>]*class="veil"[^>]*id="([A-Za-z0-9_-]+)"/g);
-  for (const id of [...modals, 'tutorial', 'gate']) {
+  for (const id of [...modals, 'gate']) {
     assert.ok(!hud.includes(`id="${id}"`), `#${id} está dentro de #hud: no recibirá clics`);
   }
 });

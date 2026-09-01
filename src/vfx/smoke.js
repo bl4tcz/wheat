@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { puffTexture } from './puff-texture.js';
 
-/* Columnas de humo: seis sprites que suben en bucle desde un punto fijo, con
+/* Columnas de humo: sprites que suben en bucle desde un punto fijo, con
    la opacidad en seno para que aparezcan y se deshagan sin corte. Cada columna
    decide sola si está encendida (cond), así la chimenea de la casa humea
-   siempre y la de una máquina sólo cuando trabaja. */
+   siempre y la de una máquina sólo cuando trabaja. count admite menos
+   bocanadas en las columnas lejanas: cada sprite es un draw call. */
 const PUFFS = 6;
 
 export function createSmokeField(scene) {
@@ -12,9 +13,9 @@ export function createSmokeField(scene) {
   let pools = [];
 
   return {
-    add(x, y, z, rate, cond) {
+    add(x, y, z, rate, cond, count = PUFFS) {
       const puffs = [];
-      for (let i = 0; i < PUFFS; i++) {
+      for (let i = 0; i < count; i++) {
         const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, opacity: 0, depthWrite: false }));
         sprite.scale.set(0.6, 0.6, 1);
         sprite.position.set(x, y, z);

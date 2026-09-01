@@ -3,8 +3,10 @@ import { addOutline } from './outline.js';
 
 const INK = 0x1a1410;
 
-/* Cada animal se compone de rectángulos sobre una rejilla pequeña. Las patas
-   van aparte porque son lo único que cambia entre cuadros. */
+/* Cada criatura se compone de rectángulos sobre una rejilla pequeña. Las
+   patas van aparte porque son lo único que cambia entre cuadros. El duende
+   granjero ya no vive aquí: tiene su propio arte, más detallado, en
+   duende-art.js. */
 const SPECS = {
   cow: {
     w: 26, h: 19, legY: 12, legH: 6,

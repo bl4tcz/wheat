@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CFG, MACHINE_RADIUS } from '../src/config.js';
-import { machDef, upDef, MACHINE_INFO, MACHINE_NAMES, SOIL_NAMES, KING_LETTERS } from '../src/game/definitions.js';
+import { machDef, MACHINE_INFO, MACHINE_NAMES, SOIL_NAMES, KING_LETTERS } from '../src/game/definitions.js';
 /* stripComments y no stripNoise: aquí se buscan literales dentro de comillas. */
 import { ROOT, matchAll, stripComments } from './helpers/project.mjs';
 
-/* Añadir una máquina o una mejora toca media docena de archivos y ninguno se
-   queja si te dejas uno: el oro se vuelve NaN o sale un modelo vacío, sin un
-   solo error en consola. Esto cruza todas las tablas. */
+/* Añadir una máquina toca media docena de archivos y ninguno se queja si te
+   dejas uno: el oro se vuelve NaN o sale un modelo vacío, sin un solo error
+   en consola. Esto cruza todas las tablas. */
 
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 
@@ -35,36 +35,15 @@ test('cada máquina tiene su modelo en makeMachineMesh', () => {
   assert.deepEqual(missing, [], `máquinas sin modelo (saldría un grupo vacío):\n  ${missing.join('\n  ')}`);
 });
 
-/* El taller decide qué enseñar con una cadena de desbloqueo escrita a mano;
-   un tipo nuevo cae en el último caso sin que nadie lo advierta. */
-test('la cadena de desbloqueo del taller nombra a todas las máquinas', () => {
-  const code = stripComments(read('src/ui/panels.js'));
-  const named = new Set(matchAll(code, /type\s*===\s*'([a-z]+)'/g));
-  const missing = machDef.map((m) => m.type).filter((type) => !named.has(type)).slice(0, -1);
+/* El taller decide qué enseñar con la tabla de desbloqueo de game/desbloqueo.js;
+   un tipo nuevo que se olvide ahí caería en la red por defecto sin que nadie lo
+   advierta. Cada máquina tiene que estar nombrada (libre o con su requisito). */
+test('la tabla de desbloqueo del taller nombra a todas las máquinas', () => {
+  const code = stripComments(read('src/game/desbloqueo.js'));
+  const named = new Set(matchAll(code, /'([a-z]+)'/g));
+  const missing = machDef.map((m) => m.type).filter((type) => !named.has(type));
   assert.deepEqual(missing, [],
     `máquinas que el taller no sabe cuándo desbloquear:\n  ${missing.join('\n  ')}`);
-});
-
-/* upDef y el objeto de niveles de game.js son la misma lista escrita dos
-   veces: una clave suelta convierte todas las tarifas en NaN. */
-test('cada mejora tiene su nivel inicial en game.js', () => {
-  const code = stripComments(read('src/game.js'));
-  const declared = code.match(/\bup\s*=\s*\{([^}]*)\}/);
-  assert.ok(declared, 'no se encuentra el objeto de niveles de mejora en game.js');
-  const levels = new Set(matchAll(declared[1], /([A-Za-z0-9_]+)\s*:/g));
-  const missing = Object.keys(upDef).filter((key) => !levels.has(key));
-  const extra = [...levels].filter((key) => !(key in upDef));
-  assert.deepEqual(missing, [], `mejoras sin nivel inicial (dan NaN al subirlas):\n  ${missing.join('\n  ')}`);
-  assert.deepEqual(extra, [], `niveles de mejoras que ya no existen:\n  ${extra.join('\n  ')}`);
-});
-
-test('cada mejora se puede enseñar en la elección', () => {
-  const missing = [];
-  for (const [key, def] of Object.entries(upDef)) {
-    for (const field of ['n', 'd', 'ico']) if (!def[field]) missing.push(`upDef.${key}.${field}`);
-    if (def.max !== undefined && def.max < 1) missing.push(`upDef.${key}.max debe ser al menos 1`);
-  }
-  assert.deepEqual(missing, [], `mejoras incompletas:\n  ${missing.join('\n  ')}`);
 });
 
 /* Cada anillo de dureza necesita su nombre y su material, o el aviso de arar
@@ -78,14 +57,14 @@ test('los nombres de tierra cubren todos los niveles de dureza', () => {
   assert.equal(materials, SOIL_NAMES.length, 'cada dureza necesita su material de suelo en farm.js');
 });
 
-/* La previsualización sólo puede enseñar tantos cuadros como quads reserve;
-   si se queda corta, trunca en silencio y engaña al jugador. */
-test('hay marcas de suelo para el barrido más grande', () => {
+/* La previsualización enseña el barrido manual, que es siempre 3×3: un número
+   fijo menor se quedaría corto y engañaría al jugador en silencio. */
+test('hay marcas de suelo para el barrido completo', () => {
   const formula = read('src/world/scenery.js').match(/MARK_COUNT\s*=\s*([^;]+);/);
   assert.ok(formula, 'no se encuentra MARK_COUNT en scenery.js');
-  assert.match(formula[1], /upDef\.sweep\.max/,
-    `las marcas deben salir del alcance máximo del barrido (hoy ${(2 * (1 + upDef.sweep.max) + 1) ** 2} cuadros), `
-    + 'no de un número fijo que se queda corto al subir la mejora');
+  const count = Number.parseInt(formula[1], 10);
+  assert.ok(Number.isInteger(count) && count >= 9,
+    `el barrido manual cubre 3×3 cuadros; hoy hay ${count} marcas reservadas`);
 });
 
 test('el Rey tiene una carta para cada entrega', () => {

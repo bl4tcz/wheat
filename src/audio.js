@@ -57,7 +57,6 @@ function bird(){if(!audioReady)return;const t=AC.currentTime;for(let k=0;k<3;k++
   o.frequency.setValueAtTime(f,t+k*0.09);o.frequency.linearRampToValueAtTime(f*1.3,t+k*0.09+0.06);
   g.gain.setValueAtTime(0,t+k*0.09);g.gain.linearRampToValueAtTime(0.045,t+k*0.09+0.01);g.gain.linearRampToValueAtTime(0,t+k*0.09+0.08);o.start(t+k*0.09);o.stop(t+k*0.09+0.1);}}
 function setMachineSound(on){if(!audioReady)return;machineGain.gain.setTargetAtTime(on&&!muted?0.09:0,AC.currentTime,0.4);}
-function stopMachineSound(){if(audioReady)machineGain.gain.setTargetAtTime(0,AC.currentTime,0.3);}
 function noise(dur,type,f,q,vol,slideTo,rev){if(!audioReady||muted)return;const t=AC.currentTime,buf=AC.createBuffer(1,Math.floor(AC.sampleRate*dur),AC.sampleRate),d=buf.getChannelData(0);
   for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const src=AC.createBufferSource();src.buffer=buf;const filt=AC.createBiquadFilter();filt.type=type;filt.frequency.value=f;filt.Q.value=q||1;
   const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);if(slideTo)filt.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
@@ -78,4 +77,4 @@ function sfx(name){if(!audioReady)return;switch(name){
   case 'low':tone(131,0.34,'sine',0.2,88,0.3);break;}}
 function toggleMute(){muted=!muted;document.getElementById('muteBtn').textContent=muted?'MUT':'MUS';if(trackEl)trackEl.muted=muted;if(audioReady)master.gain.setTargetAtTime(muted?0:0.85,AC.currentTime,0.1);}
 
-export { initAudio, updateAudio, setMachineSound, stopMachineSound, sfx, toggleMute };
+export { initAudio, updateAudio, setMachineSound, sfx, toggleMute };

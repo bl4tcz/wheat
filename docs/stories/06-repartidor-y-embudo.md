@@ -1,6 +1,25 @@
+> **Nota de retirada (2026-08-16).** El **embudo se retiró del juego** en la
+> historia 17: desde que las cintas se funden y aceptan empujes de costado
+> (historia 13), juntar dos líneas se hace con una cinta normal y el embudo
+> quedó sin razón de existir. Se pierde a sabiendas su alternancia justa
+> entre lados; la línea recta tiene prioridad de paso sobre la que empuja de
+> costado. El repartidor sigue vivo. No reintroducir `embudo` sin decisión
+> nueva del dueño.
+
 # Historia 06 — Repartidor y embudo: paralelizar la línea
 
-**Estado:** lista · **Dependencias:** 05 · **Épica:** 00-epica-produccion-fisica
+**Estado:** hecha · **Dependencias:** 05 · **Épica:** 00-epica-produccion-fisica
+
+> **Notas de ejecución (2026-08-16).** Ambas piezas viven dentro del motor
+> puro (`game/cintas.js`) como celdas con contador de turno. Decisiones de
+> detalle: el embudo come **sólo por sus dos lados** (una cinta que le llega
+> por detrás espera — la ficha lo dice) y come al final del tic, tras vaciar
+> su celda, para rendir 1 por tic; el repartidor acepta objetos que le entren
+> por cualquier lado y siempre saca por los suyos. De regalo cayeron dos
+> arreglos reales que esta historia destapó: `openStory` ahora espera su turno
+> si hay carta/elección/tutorial abiertos (dos modales se pisaban), y la lista
+> del taller es desplazable (con 7 fichas el botón de volver se salía de la
+> pantalla).
 
 ## Narrativa
 
@@ -57,8 +76,8 @@ Ninguna.
 
 | Milestone | Est. hours | Started | Finished | Actual hours | Notes |
 |---|---|---|---|---|---|
-| Repartidor en el motor + contratos | 1.5 | | | | |
-| Embudo en el motor + contratos | 1.5 | | | | |
-| Mallas, vista previa de lados, fichas de tienda | 2 | | | | |
-| `check:full` y captura | 1 | | | | |
-| **Total** | **6** | | | | |
+| Repartidor en el motor + contratos | 1.5 | 2026-08-16 01:16 | 2026-08-16 01:24 | 0.1 | celdas con `turno`; destinos por preferencia en el paso de movimiento |
+| Embudo en el motor + contratos | 1.5 | 2026-08-16 01:20 | 2026-08-16 01:30 | 0.15 | come al final del tic para no perder caudal; `tests/reparto.test.mjs` (6) |
+| Mallas, vista previa de lados, fichas de tienda | 2 | 2026-08-16 01:24 | 2026-08-16 01:32 | 0.15 | tarima+chevrones reutilizables; bocas frías/cálidas en la vista previa |
+| `check:full` y captura | 1 | 2026-08-16 01:32 | 2026-08-16 01:45 | 0.25 | 20/20; humo reparte a dos molinos y embuda de vuelta; 2 arreglos de UI |
+| **Total** | **6** | 2026-08-16 01:16 | 2026-08-16 01:45 | 0.65 | implementado por agente; horas reales = tiempo de pared |

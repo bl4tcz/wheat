@@ -1,6 +1,18 @@
 # Historia 08 — Gallinero y establo a mano: los transformadores vivos
 
-**Estado:** lista · **Dependencias:** 03 (acarreo) · **Épica:** 00-epica-produccion-fisica
+**Estado:** hecha · **Dependencias:** 03 (acarreo) · **Épica:** 00
+
+> **Notas de ejecución (2026-08-16).** Huella final: **1×1**, no 2×2 — la
+> historia lo dejaba al arte, y un cuadro hereda gratis colocación, desarme y
+> los puertos de la 09 (a la escala del juego el corral de un cuadro se lee
+> bien). Sprites de gallina y vaca reutilizados de `art/animal-art.js` con sus
+> 3 cuadros de animación. Ambos corrales se desbloquean con la primera
+> panadería (son el tier de la tarta). Sobre los precios: la decisión fijaba
+> huevo 8 y el texto pedía «entre harina y pan»; mandan los números — el
+> contrato vigila `trigo < huevo,leche < pan`, que es la regla que importa
+> (criar renta sin invalidar el pan). La cría corre en segundos de reloj
+> dentro de `machines.animate`, fuera del tic del vapor, como pide la regla
+> de «ninguna mejora los acelera».-epica-produccion-fisica
 
 ## Narrativa
 
@@ -71,21 +83,21 @@ más rápidas.
 - Conexión por cinta (historia 09). La pastelería (10). Nombres propios o
   cariño individual por animal (los bichos con nombre existentes no cambian).
 
-## Preguntas abiertas
+## Decisiones
 
-1. ¿La huella del corral (2×2 propuesto) puede pisar cuadros de cultivo ya
-   arados o exige cuadros vírgenes? Propuesta: mismas reglas de colocación que
-   una máquina, cuadro a cuadro. Decide el implementador con
-   `product-strategist` sólo si el equilibrio de espacio de la granja se
-   resiente.
+1. La huella del corral (2×2) sigue **las mismas reglas de colocación que una
+   máquina, cuadro a cuadro** — puede pisar tierra arada. Una regla nueva de
+   colocación sería lo único nuevo que el jugador tendría que aprender aquí,
+   y no aporta nada. Si en pruebas el espacio de la granja se resiente, se
+   revisa con `product-strategist`. Decidido en conversación (2026-08-15).
 
 ## Estimación
 
 | Milestone | Est. hours | Started | Finished | Actual hours | Notes |
 |---|---|---|---|---|---|
-| Corral 3D con valla reaprovechada + comedero | 2.5 | | | | |
-| Sprites de gallinas/vaca con animación de producir | 3 | | | | |
-| Ciclo trigo→huevo/leche + echar/recoger a mano | 2.5 | | | | |
-| Precios, fichas, contratos | 1.5 | | | | |
-| `check:full` y captura | 0.5 | | | | |
-| **Total** | **10** | | | | |
+| Corral 3D con valla reaprovechada + comedero | 2.5 | 2026-08-16 02:10 | 2026-08-16 02:18 | 0.15 | `world/corral-mesh.js`; valla estilo granja, comedero con nivel |
+| Sprites de gallinas/vaca con animación de producir | 3 | 2026-08-16 02:14 | 2026-08-16 02:20 | 0.1 | reutiliza `buildAnimalSprite`; brinco activo, agachada al producir |
+| Ciclo trigo→huevo/leche + echar/recoger a mano | 2.5 | 2026-08-16 02:16 | 2026-08-16 02:24 | 0.15 | `game/vivos.js` puro (reloj, sin mejoras); `trabajo.vivo` |
+| Precios, fichas, contratos | 1.5 | 2026-08-16 02:24 | 2026-08-16 02:30 | 0.1 | huevo 8 / leche 10 en `CFG.price`; `tests/vivos.test.mjs` (7 contratos) |
+| `check:full` y captura | 0.5 | 2026-08-16 02:30 | 2026-08-16 02:38 | 0.15 | 20/20; corral visible junto al campo en la captura |
+| **Total** | **10** | 2026-08-16 02:10 | 2026-08-16 02:38 | 0.65 | implementado por agente; horas reales = tiempo de pared |

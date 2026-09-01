@@ -1,6 +1,13 @@
 # Historia 07 — El granero: amortiguar los atascos
 
-**Estado:** lista · **Dependencias:** 05 · **Épica:** 00-epica-produccion-fisica
+**Estado:** hecha · **Dependencias:** 05 · **Épica:** 00-epica-produccion-fisica
+
+> **Notas de ejecución (2026-08-16).** Un cuadro (no 2×1). El gesto manual
+> quedó: con algo encima, el clic lo guarda todo; con las manos vacías, saca
+> hasta llenarlas. El chip del HUD sólo aparece cuando existe algún granero.
+> La historia forzó la primera partición de `machines.js` (nació
+> `game/produccion.js` con el tic de transformadoras, graneros y carretas —
+> puro y contratado).
 
 ## Narrativa
 
@@ -60,8 +67,8 @@ Ninguna.
 
 | Milestone | Est. hours | Started | Finished | Actual hours | Notes |
 |---|---|---|---|---|---|
-| Granero en el motor (guardar/sacar/capacidad) + contratos | 2 | | | | |
-| Edificio con nivel de llenado visible | 2 | | | | |
-| HUD de graneros + ficha al apuntar + contratos de DOM | 1.5 | | | | |
-| `check:full` y captura | 0.5 | | | | |
-| **Total** | **6** | | | | |
+| Granero en el motor (guardar/sacar/capacidad) + contratos | 2 | 2026-08-16 01:46 | 2026-08-16 01:55 | 0.15 | cola FIFO en `produccion.js`; `tests/granero.test.mjs` (5 contratos) |
+| Edificio con nivel de llenado visible | 2 | 2026-08-16 01:50 | 2026-08-16 01:57 | 0.1 | 4 tramos emisivos que se encienden de abajo arriba |
+| HUD de graneros + ficha al apuntar + contratos de DOM | 1.5 | 2026-08-16 01:55 | 2026-08-16 02:00 | 0.1 | chip `#chGranero` (sólo con graneros); ficha con contenido por clase |
+| `check:full` y captura | 0.5 | 2026-08-16 02:00 | 2026-08-16 02:08 | 0.15 | 20/20; granero intercalado en la línea de referencia del humo |
+| **Total** | **6** | 2026-08-16 01:46 | 2026-08-16 02:08 | 0.5 | implementado por agente; horas reales = tiempo de pared |

@@ -21,7 +21,7 @@ va pidiendo su parte a cada sistema: `createFarm`, `createScenery`,
 `createMachines`, `createAiming`, `createStatus`, `createPanels`. Publica
 `window.__harness` y entra en el bucle.
 
-`game.js` sostiene el estado de la partida (oro, edad, mejoras, entrega en
+`game.js` sostiene el estado de la partida (oro, entrega en
 curso), las acciones del jugador (`doWork`, colocar y quitar máquinas) y el
 orden en que se llaman los sistemas. Lo que ya no hace es construir el mundo ni
 dibujar el HUD: eso vive en sus módulos, y por eso cabe en 300 líneas.
@@ -34,7 +34,7 @@ dibujar el HUD: eso vive en sus módulos, y por eso cabe en 300 líneas.
 1. movimiento del jugador y colisiones
 2. crecimiento del trigo y trabajo en curso
 3. balanceo de cámara y viewmodel
-4. simulación por tics: máquinas, venta automática, entrega del Rey, edad
+4. simulación por tics: máquinas, venta automática y entrega del Rey
 5. apuntado (raycast al centro de la pantalla) y borrado mantenido
 6. *(fuera del `if`, siempre)* humo, cintas, partículas, viento, antorchas y
    `for (const a of ambience) a.update(clock, dt)`
@@ -118,8 +118,8 @@ conectar nada entre ellas: la cinta del molino a la panadería es decorativa.
 
 `game/aiming.js` lanza un rayo desde el centro de la pantalla cada cuadro y de
 ahí sale todo lo que el jugador ve: el cursor, el texto de acción, la
-herramienta en la mano y los cuadros resaltados. `game/rates.js` reúne, como
-funciones puras, todo lo que las mejoras cambian.
+herramienta en la mano y los cuadros resaltados. `game/rates.js` reúne las
+tarifas del juego en constantes y funciones puras.
 
 ## Interfaz
 
@@ -129,13 +129,12 @@ suavizado de fuente, sin radios, bordes negros gruesos y sombras sin desenfoque.
 
 - `ui/hud.js` — avisos, números que suben, cursor, texto de acción y ficha de
   máquina. No sabe nada del estado de la partida.
-- `ui/status.js` — marcadores permanentes: oro, años de vida, herencia y la
-  barra de la entrega al Rey.
-- `ui/panels.js` — portada, tutorial, taller, carta del Rey, relato y elección
-  de mejora. Sólo puede haber una abierta a la vez y todas paran la partida;
+- `ui/status.js` — marcadores permanentes: oro y la barra de la entrega al Rey.
+- `ui/panels.js` — portada, tutorial, taller, carta del Rey y relato. Sólo
+  puede haber una abierta a la vez y todas paran la partida;
   este módulo lleva la cuenta. La carta reintenta abrirse si pilla otra
   ventana abierta, para no pisarse con ella.
-- `ui/tutorial.js` recorre cinco partes del HUD, las enmarca y las explica. Vive
+- `ui/tutorial.js` recorre las partes del HUD, las enmarca y las explica. Vive
   **fuera** de `#hud` porque `#hud` no recibe clics.
 
 ## Audio

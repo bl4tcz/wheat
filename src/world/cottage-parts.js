@@ -6,9 +6,14 @@ const RAIL_H = 0.95;
 
 /* Ventana con marco, cristal encendido y contraventanas de madera abiertas:
    el detalle que más dice "Colonia Tovar" después del entramado.
-   `simple` deja sólo marco y cristal: la aldea se ve de lejos y cada ventana
-   completa son seis mallas más por hueco. */
+   `simple` deja sólo el cristal: la aldea se ve de lejos y cada ventana
+   completa son seis mallas más por hueco que no se notan a esa distancia. */
 export function windowUnit(mats, simple = false) {
+  if (simple) {
+    const pane = new THREE.Mesh(new THREE.BoxGeometry(WINDOW.w, WINDOW.h, 0.1), mats.glow);
+    pane.position.z = 0.05;
+    return pane;
+  }
   const group = new THREE.Group();
   const frame = new THREE.Mesh(
     new THREE.BoxGeometry(WINDOW.w + WINDOW.frame, WINDOW.h + WINDOW.frame, 0.14),

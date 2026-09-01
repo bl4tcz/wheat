@@ -49,16 +49,42 @@ export const STYLE = {
     height: 2.2,
   },
 
-  /* Presupuesto de luces dinámicas de máquina (el resto queda en emisivo). */
-  limits: { machineLights: 4 },
+  /* Presupuesto de luces dinámicas de máquina (el resto queda en emisivo) y
+     tope de matas dibujadas por pila: la cantidad real vive en la simulación,
+     esto sólo limita cuánto se dibuja. */
+  limits: { machineLights: 4, pilaSprites: 8, cintaItems: 64 },
 
   /* Brillo del horno/caldera: fuerte al trabajar, brasa tenue al parar. */
   forge: { intensity: 1.7, idle: 0.25, distance: 7 },
 
-  /* Cámara y arma: balanceo al andar, respiración al estar quieto. */
+  /* Cintas: chevrones que fluyen por cada pieza y su velocidad de dibujo
+     (unidades de mundo por segundo; sólo el aspecto, el ritmo real es el tic). */
+  cinta: { flechas: 3, velocidad: 1.6 },
+
+  /* Objetos sobre la cinta: a qué altura se sientan sobre la banda. */
+  cintaObjetos: { alto: 0.32 },
+
+  /* Cámara del visor de /dev/models: campo de museo, separado del juego. */
+  visor: { fov: 45, near: 0.1, far: 200 },
+
+  /* Cámara y arma: balanceo al andar, respiración al estar quieto. El golpe
+     es por herramienta: la hoz barre de lado (z), la azada corta de arriba (x)
+     y la bolsa hace un gesto corto de arrojar; el reposo es el ángulo con el
+     que cada una descansa en la mano. */
   view: {
     bobAmount: 0.045, bobSpeed: 11, cameraBob: 0.035, swayAmount: 0.05,
     breathAmount: 0.012, breathSpeed: 1.1, breathTilt: 0.02,
+    swingTime: 0.28, swingRate: 0.2,
+    swing: {
+      scythe: { x: -0.25, z: 1.30 },
+      hoe:    { x: 1.50, z: 0.00 },
+      pouch:  { x: 0.50, z: 0.18 },
+    },
+    rest: {
+      scythe: { x: 0.02, z: 0.06 },
+      hoe:    { x: 0.05, z: 0.00 },
+      pouch:  { x: -0.05, z: 0.00 },
+    },
   },
 
   /* Luna: recorrido lentísimo que arrastra la luz direccional. */

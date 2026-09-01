@@ -1,6 +1,22 @@
 # Historia 04 — La carreta de venta: la primera línea completa
 
-**Estado:** lista · **Dependencias:** 02 y 03 · **Épica:** 00-epica-produccion-fisica
+**Estado:** hecha · **Dependencias:** 02 y 03 · **Épica:** 00-epica-produccion-fisica
+
+> **Notas de ejecución (2026-08-16).** Enmienda a la decisión 1: con la carreta
+> como único punto de venta, empezar con 0 de oro y una carreta a 50 dejaba la
+> partida sin arranque posible. La partida empieza con **la carreta de la
+> familia** ya colocada junto a la entrada (`CARRETA_INICIAL` en config.js);
+> el taller vende carretas adicionales a 50. Se mantiene el espíritu (ninguna
+> se regala a mitad de partida) y el acarreo a pie hasta la carreta es ahora
+> la fricción que anuncia las cintas. Sin `glow` en el taller: la primera
+> carreta ya existe. La tecla E de la historia 03 murió aquí, como estaba
+> previsto.
+>
+> **Desviación posterior (2026-08-16).** El criterio 4 cambió con la petición
+> del usuario: sin cinta en la salida (o con la cinta llena) la cosechadora ya
+> no cae a la pila — guarda el trigo dentro de sí y se para cuando ese guardado
+> está lleno y la salida bloqueada. La salida hacia cinta se mantiene igual:
+> si hay cinta con hueco, empuja allí primero.
 
 ## Narrativa
 
@@ -60,20 +76,20 @@ llega a la carreta se vende solo y sirve también las cuotas del Rey.
   harina o pan (historia 11). Varias carretas (permitido comprar más, pero
   sin trato especial).
 
-## Preguntas abiertas
+## Decisiones
 
-1. ¿La primera carreta se regala al cumplir cierta condición o siempre se
-   compra? Propuesta: siempre se compra, con precio bajo (50) y el taller
-   destacándola (el `glow` existente) cuando el jugador ya tiene cosechadora.
-   Decide `product-strategist`; la propuesta es el comportamiento por defecto
-   si no hay respuesta antes de implementar.
+1. La carreta **siempre se compra**, a 50 de oro, y el taller la destaca (el
+   `glow` existente) en cuanto el jugador tiene una cosechadora. Pagar por la
+   solución después de sufrir el acarreo a mano refuerza el arco de la
+   historia 03; regalarla se lo saltaría. Decidido en conversación
+   (2026-08-15).
 
 ## Estimación
 
 | Milestone | Est. hours | Started | Finished | Actual hours | Notes |
 |---|---|---|---|---|---|
-| Carreta: construcción, ficha, venta automática y en mano | 2.5 | | | | |
-| Salida de la cosechadora a cinta (rotación + vista previa) | 2 | | | | |
-| Cuotas servidas desde la carreta + historia celebratoria | 1 | | | | |
-| Contratos y `check:full` | 1.5 | | | | |
-| **Total** | **7** | | | | |
+| Carreta: construcción, ficha, venta automática y en mano | 2.5 | 2026-08-16 00:26 | 2026-08-16 00:35 | 0.15 | malla en machine-mesh; descarga en machines.tick; `cargaValue` en rates |
+| Salida de la cosechadora a cinta (rotación + vista previa) | 2 | 2026-08-16 00:30 | 2026-08-16 00:38 | 0.15 | `rec.out` por rotación; cuadro de salida en cálido en la vista previa |
+| Cuotas servidas desde la carreta + historia celebratoria | 1 | 2026-08-16 00:35 | 2026-08-16 00:40 | 0.1 | `entregar()` unifica oro+cuota; relato `primeraLinea` |
+| Contratos y `check:full` | 1.5 | 2026-08-16 00:40 | 2026-08-16 00:50 | 0.2 | `tests/carreta.test.mjs` (6 contratos); humo monta la línea con `debug.build` y verifica el relato; 20/20 |
+| **Total** | **7** | 2026-08-16 00:26 | 2026-08-16 00:50 | 0.6 | implementado por agente; horas reales = tiempo de pared |

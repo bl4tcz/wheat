@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/style/hud.css">
+<link rel="stylesheet" href="/src/debug/debug.css">
 </head>
 <body>
 <div id="loading">Preparando la granja…</div>
@@ -14,30 +15,37 @@
 <div id="hud">
   <div class="chips">
     <div class="chip purse" id="chCoins"><span class="sw c-coin"></span><b id="hCoins">0</b></div>
+    <div class="chip" id="chManos"><span class="sw c-wheat"></span><b id="hManos">0 / 10</b></div>
+    <div class="chip" id="chGranero"><span class="sw c-wheat"></span><b id="gTrigo">0</b><span class="sw c-flour"></span><b id="gHarina">0</b><span class="sw c-bread"></span><b id="gPan">0</b></div>
   </div>
-  <div id="agewrap"><div class="lab">AÑOS DE VIDA</div><div id="agebar"><i></i></div><div id="tier">Herencia: —</div></div>
-  <div id="tierUp"><div class="tuLab">TU HERENCIA AHORA ES</div><div class="tuName" id="tierUpName"></div></div>
   <div id="crosshair" class="dot"></div>
   <div id="prompt" class="mono"></div>
   <div id="inspect"><b id="insName"></b><small id="insDesc"></small>
-    <div class="rate"><b id="insRate">0</b><span id="insUnit"></span></div>
+    <div class="rate come" id="insComeRow"><span>Recibe</span><b id="insCome">0</b><span id="insComeU"></span></div>
+    <div class="rate entrega" id="insRateRow"><span>Entrega</span><b id="insRate">0</b><span id="insUnit"></span></div>
     <span class="st" id="insSt"></span></div>
   <div id="boss">
     <div class="btitle" id="bossT">ENTREGA AL REY</div>
     <div class="bbar"><i id="bossBar"></i></div>
-    <div class="brow"><span id="bossNum">0 / 0</span><span id="bossClock">0s</span></div>
-    <div class="btime"><i id="bossTime"></i></div>
+    <div class="brow"><span id="bossNum">0 / 0</span></div>
   </div>
   <div id="tool" class="mono"></div>
   <div id="holdbar"><i></i></div>
   <button id="muteBtn">MUS</button>
-  <button id="catBtn" class="mono">Catálogo · Tab</button>
+  <button id="catBtn" class="mono">Catálogo · E</button>
 </div>
 <div class="flash mono" id="flash"></div>
 
+<!-- guía de bienvenida: informa sin capturar el ratón, por eso vive fuera del #hud -->
+<div id="coach">
+  <b id="coachTitle"></b>
+  <span id="coachStep" class="mono"></span>
+  <p id="coachText"></p>
+</div>
+
 <div class="veil" id="catalog"><div class="card">
   <h2>Taller de máquinas</h2>
-  <div class="sub">Las máquinas sacan y dejan todo en el mismo depósito: no hay que conectarlas entre ellas. Con el clic de la rueda sobre una máquina compras otra igual; manteniendo el clic derecho la desarmas y recuperas el oro. Las mejoras no se compran aquí: te las gana cada entrega al Rey.</div>
+  <div class="sub">Las máquinas trabajan solas. La cosechadora deja lo que recoge en una pila a su lado: vacíala o se para. Con el clic de la rueda sobre una máquina compras otra igual; manteniendo el clic derecho la desarmas y recuperas el oro. El Rey te regala una herramienta mejor la primera vez que acepta tu trigo.</div>
   <div class="catcols">
     <div class="catcol"><h3>Máquinas</h3><div id="machShop"></div></div>
   </div>
@@ -52,36 +60,42 @@
   <button class="closebtn" id="ltClose">A trabajar</button>
 </div></div>
 
-<!-- fuera del #hud: ahí dentro nada recibe clics (pointer-events:none) -->
-<div id="tutorial">
-  <div id="tuBox"></div>
-  <div id="tuCard">
-    <b id="tuTitle"></b>
-    <p id="tuText"></p>
-    <div class="tuFoot">
-      <span id="tuStep">1 / 5</span>
-      <button id="tuSkip">Skip</button>
-      <button id="tuNext">Siguiente</button>
-    </div>
-  </div>
-</div>
-
-<div class="veil" id="choice"><div class="card">
-  <h2>El Rey premia tu cosecha</h2>
-  <div class="sub">Elige una mejora. Sólo puedes quedarte con una.</div>
-  <div class="choices" id="choiceRow"></div>
+<!-- bienvenida del onboarding (historia 38): fuera del #hud para recibir clics -->
+<div class="veil" id="welcome"><div class="card">
+  <h2 id="wcT"></h2>
+  <p id="wcB"></p>
+  <button class="closebtn" id="wcGo">Empezar</button>
+  <button id="wcSkip">Saltar guía</button>
 </div></div>
 
 <div class="veil" id="gate"><div class="card">
-  <h1>El Legado del Viejo</h1><div class="tag">una vida, una cosecha</div>
-  <p>Eres un aldeano viejo y enfermo. Antes de morir quieres dejarle una herencia a tus hijos… y el Rey no deja de pedir trigo. Trabaja con calma: siembra, cosecha, automatiza y deja que el vapor haga el resto.</p>
-  <div class="keys"><span class="k">W A S D moverse</span><span class="k">ratón mirar</span><span class="k">mantén clic: trabajar</span><span class="k">Tab catálogo</span></div>
+  <h1>El Legado del Viejo</h1><div class="tag">una granja, una cosecha</div>
+  <p>Eres un aldeano con una granja que no para: el Rey no deja de pedir trigo y las máquinas esperan a que las compres. Siembra, cosecha, automatiza y deja que el vapor haga el resto.</p>
+  <div class="keys"><span class="k">W A S D moverse</span><span class="k">ratón mirar</span><span class="k">mantén clic: trabajar</span><span class="k">E catálogo</span></div>
   <div class="go" id="gateGo">&gt; Haz clic para empezar</div>
+  <button id="gateReset">Resetear la partida</button>
+</div></div>
+
+<!-- confirmación de reseteo: fuera de #hud, y hay que mantener pulsado 5 s -->
+<div class="veil" id="reset"><div class="card">
+  <h2>¿Resetear la partida?</h2>
+  <p>Se borra todo tu progreso: el oro, las máquinas, la tierra arada y las entregas al Rey. No se puede deshacer.</p>
+  <button id="resetHold"><i></i><span>Mantén pulsado 5 s para resetear</span></button>
+  <button class="closebtn" id="resetCancel">Cancelar</button>
 </div></div>
 
 <div class="veil" id="story"><div class="card"><h2 id="stT"></h2><p id="stB"></p><button class="closebtn" id="stClose">Continuar</button></div></div>
-<div class="veil" id="end"><div class="card"><h2 id="edT"></h2><p id="edB"></p><p class="num" id="edN"></p>
-  <button class="closebtn" onclick="location.reload()">Vivir otra vida</button></div></div>
+
+<!-- el cierre del juego: aparece una sola vez, al cumplir la última entrega -->
+<div class="veil" id="fin"><div class="card">
+  <div class="seal" id="finSeal"></div>
+  <h1 id="finT"></h1><div class="tag" id="finTag"></div>
+  <p id="finB"></p>
+  <button class="closebtn" id="finClose">Quedarse en la granja</button>
+</div></div>
+
+<!-- pantallas de debug bajo /dev: se montan desde main.js sin arrancar la partida -->
+<div id="dev"></div>
 
 <script type="module" src="/src/main.js"></script>
 </body>

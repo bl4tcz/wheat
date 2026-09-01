@@ -1,6 +1,14 @@
 # Historia 11 — Cuotas en cadena: el Rey aprende a pedir
 
-**Estado:** lista · **Dependencias:** 05 (mejor tras 07) · **Épica:** 00-epica-produccion-fisica
+**Estado:** hecha · **Dependencias:** 05 (mejor tras 07) · **Épica:** 00-epica-produccion-fisica
+
+> **Notas de ejecución (2026-08-16).** Cuotas recalibradas: trigo 25/60,
+> harina 40/90, pan 80, con pagas que siempre superan la venta directa
+> (contrato). La barra y la carta enseñan el producto con su muestra de color
+> del HUD (`QUOTA_KINDS`). Las cartas del Rey se reescribieron para anunciar
+> cada cambio de producto, con contrato que lo vigila. El avance vive en
+> `avanceCuota()` (rates.js), puro y contratado: sólo cuenta el producto
+> pedido, sin equivalencias.
 
 ## Narrativa
 
@@ -53,20 +61,20 @@ mantener varias líneas en paralelo, donde el granero pasa de lujo a necesidad.
   tier alto lo pide más adelante). Cambiar tiempos de los finales. Nuevas
   mejoras del Rey.
 
-## Preguntas abiertas
+## Decisiones
 
-1. Los números concretos (cantidad, tiempo y paga por cuota) son equilibrio
-   fino: esta historia fija la estructura y una primera pasada coherente con
-   los criterios 1, 4 y 6. La calibración final es una decisión de
-   `product-strategist` sobre la partida completa; los contratos del punto 6
-   protegen cualquier recalibración.
+1. La primera pasada de números de esta historia (coherente con los
+   criterios 1, 4 y 6) **queda como calibración vigente**: no se abre ronda
+   de equilibrio hasta poder jugar la partida completa con las historias
+   01–11 hechas. Los contratos del punto 6 protegen cualquier recalibración
+   posterior. Decidido en conversación (2026-08-15).
 
 ## Estimación
 
 | Milestone | Est. hours | Started | Finished | Actual hours | Notes |
 |---|---|---|---|---|---|
-| Cuotas con producto + avance en carreta + contratos | 2 | | | | |
-| Cartas del Rey, barra e iconos por producto | 1.5 | | | | |
-| Primera pasada de equilibrio + contrato de capacidad | 2 | | | | |
-| `check:full` y captura | 0.5 | | | | |
-| **Total** | **6** | | | | |
+| Cuotas con producto + avance en carreta + contratos | 2 | 2026-08-16 03:22 | 2026-08-16 03:30 | 0.15 | `pide` en CFG.quotas; `avanceCuota()` puro en rates.js |
+| Cartas del Rey, barra e iconos por producto | 1.5 | 2026-08-16 03:26 | 2026-08-16 03:32 | 0.1 | muestras de color del HUD en carta y barra (`QUOTA_KINDS`) |
+| Primera pasada de equilibrio + contrato de capacidad | 2 | 2026-08-16 03:30 | 2026-08-16 03:36 | 0.1 | paga ≥ venta (contrato); cuota de pan entre 40% y 100% de una línea |
+| `check:full` y captura | 0.5 | 2026-08-16 03:36 | 2026-08-16 03:42 | 0.1 | 20/20; la carta del humo dice «Entrega 25 de trigo · te paga 100» |
+| **Total** | **6** | 2026-08-16 03:22 | 2026-08-16 03:42 | 0.45 | implementado por agente; horas reales = tiempo de pared |

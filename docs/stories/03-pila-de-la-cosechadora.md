@@ -1,6 +1,21 @@
 # Historia 03 — La pila de la cosechadora: acarrear a mano es la fricción que enseña
 
-**Estado:** lista · **Dependencias:** ninguna (independiente de 01–02) · **Épica:** 00
+**Estado:** hecha · **Dependencias:** ninguna (independiente de 01–02) · **Épica:** 00
+
+> **Notas de ejecución (2026-08-15).** Se implementó antes que la 02: el
+> «echar lo que llevas» de la 02 necesita las manos que esta historia
+> introduce. Dos decisiones de implementación: el punto de venta transitorio
+> es la tecla E en cualquier sitio (muere en la 04, cuando la carreta sea un
+> lugar de verdad), y el cuadro de la pila se fija al colocar la máquina
+> (primer adyacente libre en el orden fijo de `pilas.js`), no se recalcula.
+>
+> **Desviación posterior (2026-08-16).** La cosechadora ya no suelta trigo en
+> una pila: guarda lo recogido **dentro de sí** (`rec.deposito`, capacidad
+> `CFG.cosechadora`) y sólo lo saca por la cinta de su lado de salida. Las
+> pilas del suelo quedan para los drops a mano (arrancar una mata, desarmar
+> una máquina con las manos llenas). La pila como salida de máquina murió con
+> la petición del usuario; `pilas.js` sigue vivo, pero la cosechadora ya no
+> lo usa.
 
 ## Narrativa
 
@@ -74,8 +89,8 @@ un límite, y eso sustituye al depósito global en todo lo manual.
 
 | Milestone | Est. hours | Started | Finished | Actual hours | Notes |
 |---|---|---|---|---|---|
-| Acarreo en manos + HUD + venta en mano | 2 | | | | |
-| Pila física de la cosechadora + humo de atasco | 2 | | | | |
-| Retirada temporal de molino/panadería + textos | 1 | | | | |
-| Contratos y `check:full` | 1 | | | | |
-| **Total** | **6** | | | | |
+| Acarreo en manos + HUD + venta en mano | 2 | 2026-08-15 23:33 | 2026-08-15 23:42 | 0.15 | `game/acarreo.js` + chip `#chManos` + venta con E |
+| Pila física de la cosechadora + humo de atasco | 2 | 2026-08-15 23:36 | 2026-08-15 23:44 | 0.15 | `game/pilas.js` (puro) + `world/pila-mesh.js` (sprites) |
+| Retirada temporal de molino/panadería + textos | 1 | 2026-08-15 23:44 | 2026-08-15 23:46 | 0.05 | `enTienda:false`; textos del depósito reescritos |
+| Contratos y `check:full` | 1 | 2026-08-15 23:46 | 2026-08-15 23:55 | 0.15 | `tests/acarreo.test.mjs` (9 contratos) + paso de humo de la pila |
+| **Total** | **6** | 2026-08-15 23:33 | 2026-08-15 23:55 | 0.5 | implementado por agente; horas reales = tiempo de pared |

@@ -1,6 +1,15 @@
 # Historia 05 — Molino y panadería con entrada y salida: muere el depósito
 
-**Estado:** lista · **Dependencias:** 04 · **Épica:** 00-epica-produccion-fisica
+**Estado:** hecha · **Dependencias:** 04 · **Épica:** 00-epica-produccion-fisica
+
+> **Notas de ejecución (2026-08-16).** La «capacidad» de `millRate`/`bakeRate`
+> quedó como almacén interno: la máquina toma un insumo por tic (el límite
+> real lo pone la cinta) pero retiene hasta su capacidad cuando la salida se
+> bloquea — las mejoras del Rey pasan a ser amortiguación y sus textos se
+> reescribieron en ese sentido. La entrada es siempre el lado opuesto a la
+> salida (el material atraviesa la máquina). `src/world/belt.js`, `orthoMill`
+> y el `stock` murieron; un contrato en `tests/transformadoras.test.mjs`
+> vigila que nadie los resucite en `src/game/`.
 
 ## Narrativa
 
@@ -75,9 +84,9 @@ Ninguna: el diseño aprobado decide todo lo funcional de esta historia.
 
 | Milestone | Est. hours | Started | Finished | Actual hours | Notes |
 |---|---|---|---|---|---|
-| Puertos entrada/salida + rotación en colocación | 2.5 | | | | |
-| Máquinas sobre el motor de cintas (tomar/producir/atascar) | 3 | | | | |
-| Muerte del depósito: HUD, textos, borrar `belt.js` y adyacencia | 2.5 | | | | |
-| Contratos nuevos y actualizados | 1.5 | | | | |
-| `check:full` y captura | 0.5 | | | | |
-| **Total** | **10** | | | | |
+| Puertos entrada/salida + rotación en colocación | 2.5 | 2026-08-16 00:52 | 2026-08-16 00:58 | 0.1 | salida = rotación, entrada = lado opuesto; vista previa frío/cálido |
+| Máquinas sobre el motor de cintas (tomar/producir/atascar) | 3 | 2026-08-16 00:55 | 2026-08-16 01:02 | 0.15 | `RECETAS` + almacén interno; estados trabaja/sinMaterial/atascada |
+| Muerte del depósito: HUD, textos, borrar `belt.js` y adyacencia | 2.5 | 2026-08-16 01:00 | 2026-08-16 01:06 | 0.1 | `belt.js` y `orthoMill` borrados; fichas y mejoras reescritas |
+| Contratos nuevos y actualizados | 1.5 | 2026-08-16 01:04 | 2026-08-16 01:10 | 0.15 | `tests/transformadoras.test.mjs` (5) + firma `tick(up)` en los previos |
+| `check:full` y captura | 0.5 | 2026-08-16 01:10 | 2026-08-16 01:15 | 0.1 | 20/20; el humo pasa el trigo por un molino de verdad; captura reencuadrada |
+| **Total** | **10** | 2026-08-16 00:52 | 2026-08-16 01:15 | 0.6 | implementado por agente; horas reales = tiempo de pared |

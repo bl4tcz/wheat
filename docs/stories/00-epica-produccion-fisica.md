@@ -1,6 +1,18 @@
 # Épica — Producción física: del depósito mágico a las cintas
 
-**Estado:** lista para implementar · **Origen:** diseño funcional aprobado (rework de producción)
+**Estado:** implementada (12 de 12, incluida la opcional) · **Origen:** diseño funcional aprobado (rework de producción)
+
+> **Cierre (2026-08-16).** Las 12 historias están hechas y en verde
+> (`npm run check:full`: 21/21). El depósito global no existe; todo objeto es
+> físico y viaja por cintas. Cada historia lleva sus notas de ejecución con
+> las desviaciones documentadas — las de más calado: la carreta inicial de la
+> familia (04), la huella 1×1 de los corrales (08) y la leña por bocas
+> normales + mano (12).
+>
+> **Desviación de petición del usuario (2026-08-16).** La cosechadora deja de
+> soltar el trigo en una pila: guarda lo recogido dentro de sí (`CFG.cosechadora`)
+> y lo saca sólo por una cinta en su salida. Las pilas del suelo quedan para
+> los drops a mano. Afecta a las historias 03 y 04, con sus notas.
 
 ## Intención
 
@@ -82,8 +94,8 @@ proteger).
 
 | Milestone | Est. hours | Started | Finished | Actual hours | Notes |
 |---|---|---|---|---|---|
-| Historias 01–07 (logística núcleo) | 47 | | | | |
-| Historias 08–10 (animales y tier alto) | 23 | | | | |
-| Historia 11 (cuotas en cadena) | 6 | | | | |
-| Historia 12 (leña, opcional) | 8 | | | | recortable sin tocar el resto |
-| **Total** | **84** | | | | 76 h sin la opcional |
+| Historias 01–07 (logística núcleo) | 47 | 2026-08-15 23:12 | 2026-08-16 02:05 | 3.2 | incluye una pausa por sesión concurrente en el árbol |
+| Historias 08–10 (animales y tier alto) | 23 | 2026-08-16 02:08 | 2026-08-16 03:20 | 1.2 | |
+| Historia 11 (cuotas en cadena) | 6 | 2026-08-16 03:22 | 2026-08-16 03:42 | 0.45 | |
+| Historia 12 (leña, opcional) | 8 | 2026-08-16 03:50 | 2026-08-16 04:20 | 0.8 | se implementó; sigue siendo recortable |
+| **Total** | **84** | 2026-08-15 23:12 | 2026-08-16 04:20 | 5.65 | implementado por agente; horas reales = tiempo de pared |

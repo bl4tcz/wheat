@@ -1,6 +1,21 @@
 # Historia 10 — La pastelería: juntar tres líneas en una tarta
 
-**Estado:** lista · **Dependencias:** 06 y 09 · **Épica:** 00-epica-produccion-fisica
+**Estado:** hecha · **Dependencias:** 06 y 09 · **Épica:** 00-epica-produccion-fisica
+
+> **Nota (2026-08-17).** La historia 28 retiró la regla «cada boca sólo su
+> insumo» a pedido del dueño del juego: pan, leche y huevo entran ahora por
+> cualquiera de las tres bocas. Lo demás (receta exacta, ritmo, topes,
+> conservación) sigue vigente tal como se escribió aquí.
+
+> **Notas de ejecución (2026-08-16).** Bocas fijas respecto a la rotación:
+> tarta delante, pan detrás, leche a la izquierda, huevo a la derecha; la
+> vista previa marca cada una con su color (cálido/verde/blanco/dorado).
+> Hornea 1 tarta/tic con los tres insumos y retiene hasta `CFG.pasteleria.cap`
+> por clase. De paso se arregló que huevo y leche no tenían color como objetos
+> sobre cinta (la paleta `cintaItems` cubre ahora las seis clases). La captura
+> del humo no llega a encuadrar la pastelería (el plano único ya enseña
+> corral, campo y molino); sus tres líneas quedan montadas en la escena y las
+> reglas, contratadas en `tests/pasteleria.test.mjs`.
 
 ## Narrativa
 
@@ -59,19 +74,21 @@ entrada**, cada una esperando un insumo distinto.
 - Recetas alternativas o tartas de más de tres insumos. Cuotas que pidan
   tarta (si algún día las hay, historia nueva). Rebalanceo fino de precios.
 
-## Preguntas abiertas
+## Decisiones
 
-1. ¿La pastelería aparece en la tienda desde el principio o se desbloquea
-   (por ejemplo, al cumplir la cuota que regala la herramienta)? Propuesta:
-   visible siempre — el precio de 400 ya la sitúa al final de la partida.
-   Decide `product-strategist`; la propuesta es el defecto.
+1. La pastelería está **visible en la tienda desde el principio**: el precio
+   de 400 ya la sitúa al final de la partida, y ver la ficha (con su receta de
+   tres insumos) desde temprano le da al jugador una meta y le avisa de que
+   tendrá que montar gallinero y establo. En un incremental, el objetivo caro
+   a la vista es motor de partida, no ruido. Decidido en conversación
+   (2026-08-15).
 
 ## Estimación
 
 | Milestone | Est. hours | Started | Finished | Actual hours | Notes |
 |---|---|---|---|---|---|
-| Multi-entrada en el motor (bocas tipadas, receta) + contratos | 3 | | | | |
-| Malla, bocas distinguibles, vista previa | 2.5 | | | | |
-| Tarta: precio, contrato de precio, venta, textos | 1.5 | | | | |
-| `check:full` y captura de las tres líneas | 1 | | | | |
-| **Total** | **8** | | | | |
+| Multi-entrada en el motor (bocas tipadas, receta) + contratos | 3 | 2026-08-16 03:00 | 2026-08-16 03:10 | 0.15 | en `produccion.js`; `tests/pasteleria.test.mjs` (4 contratos) |
+| Malla, bocas distinguibles, vista previa | 2.5 | 2026-08-16 03:06 | 2026-08-16 03:14 | 0.15 | vitrina rosada emisiva; cobertura extraída a `game/cobertura.js` (techo de 300) |
+| Tarta: precio, contrato de precio, venta, textos | 1.5 | 2026-08-16 03:10 | 2026-08-16 03:16 | 0.1 | tarta 60; contrato `tarta > pan+leche+huevo`; colores de cinta completos |
+| `check:full` y captura de las tres líneas | 1 | 2026-08-16 03:16 | 2026-08-16 03:28 | 0.2 | 20/20; líneas montadas en la escena del humo |
+| **Total** | **8** | 2026-08-16 03:00 | 2026-08-16 03:28 | 0.6 | implementado por agente; horas reales = tiempo de pared |

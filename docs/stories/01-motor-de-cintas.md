@@ -1,6 +1,6 @@
 # Historia 01 — Motor de cintas: las reglas del movimiento, verificables
 
-**Estado:** lista · **Dependencias:** ninguna · **Épica:** 00-epica-produccion-fisica
+**Estado:** hecha · **Dependencias:** ninguna · **Épica:** 00-epica-produccion-fisica
 
 ## Narrativa
 
@@ -82,7 +82,7 @@ Ninguna: el diseño aprobado cubre todo lo que esta historia decide.
 
 | Milestone | Est. hours | Started | Finished | Actual hours | Notes |
 |---|---|---|---|---|---|
-| Contratos escritos primero (`tests/cintas.test.mjs`) | 2 | | | | |
-| Módulo puro de simulación en `src/game/` | 2.5 | | | | |
-| Verificación (`npm run check`) y comentarios de porqués | 0.5 | | | | |
-| **Total** | **5** | | | | |
+| Contratos escritos primero (`tests/cintas.test.mjs`) | 2 | 2026-08-15 23:12 | 2026-08-15 23:18 | 0.1 | 12 contratos: avance, giro, bloqueo, contención, anillo, conservación, determinismo, pureza |
+| Módulo puro de simulación en `src/game/` | 2.5 | 2026-08-15 23:18 | 2026-08-15 23:24 | 0.1 | `src/game/cintas.js` (99 líneas); dueño: `createMachines` expone `cinta` |
+| Verificación (`npm run check`) y comentarios de porqués | 0.5 | 2026-08-15 23:24 | 2026-08-15 23:29 | 0.1 | check en verde con los 12 contratos nuevos pasando |
+| **Total** | **5** | 2026-08-15 23:12 | 2026-08-15 23:29 | 0.3 | implementado por agente; las horas reales son tiempo de pared |

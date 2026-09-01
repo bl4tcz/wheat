@@ -1,13 +1,14 @@
 import * as THREE from 'three';
+import { VILLAGE_SHIFT } from '../config.js';
 import { PALETTE } from '../style/palette.js';
 import { buildingMaterials } from './building-materials.js';
 import { buildCottage } from './cottage.js';
 import { makeRng } from './rng.js';
 
-const ROW_GAP = 11;
-const LANE_GAP = 11;
 const FLICKER_SPEED = 2.2;
 const FLICKER_DEPTH = 0.24;
+const CHIMNEY_RATE = 0.8;
+const CHIMNEY_PUFFS = 3;   // menos que las máquinas: cada bocanada es un draw call
 
 /* Plantas altas y tejados muy empinados: la aldea es de casas de dos alturas
    con balcón, no de cabañas. */
@@ -46,35 +47,61 @@ function marketStall(mats, rng) {
   return group;
 }
 
-/* Aldea a los pies del castillo. Las ventanas laten con fases distintas para
-   que se sienta habitada sin gastar ni una luz real. */
-export function createVillage(scene, { z, houses, roadHalf, seed, groundY }) {
+/* Huecos donde se sientan las casas: esquinas de la plaza, los flancos de las
+   calles de roca y el cierre sur de la plaza. Cada trío es [x, z, rot] en
+   base; el jitter y el detalle de cada casa salen de la semilla. El cuarto
+   número es si su chimenea humea: sólo la corona de casas que enmarca la
+   plaza — cada bocanada es un draw call, y las casas de atrás no se notan. */
+const SLOTS = [
+  [-12.5, -25, 1.95, 1], [12.5, -25, -1.95, 1],
+  [-14, -33, 1.77, 1], [14, -33, -1.77, 1],
+  [-16.5, -41, 1.57, 1], [16.5, -41, -1.57, 1],
+  [-13.5, -49, 1.57, 0], [13.5, -49, -1.57, 0],
+  [-17, -56, 1.57, 0], [17, -56, -1.57, 0],
+  [-4.5, -38.5, 2.63, 1], [4.5, -38.5, -2.63, 1],
+  [-10, -62, 0.15, 0], [10, -62, -0.15, 0],
+];
+
+/* Los puestos callejeros de madera, mirando a su calle de roca. */
+const STREET_STALLS = [
+  [-12.3, -33, Math.PI / 2], [-12.3, -44, Math.PI / 2],
+  [12.3, -33, -Math.PI / 2], [12.3, -44, -Math.PI / 2],
+];
+
+/* Aldea a los pies del castillo: una plaza empedrada con el mercado, casas
+   orgánicas alrededor y humo en cada chimenea. Las ventanas laten con fases
+   distintas para que se sienta habitada sin gastar ni una luz real. */
+export function createVillage(scene, { smoke, groundY, seed }) {
   const mats = buildingMaterials();
   const rng = makeRng(seed);
   const lit = [];
 
-  for (let i = 0; i < houses; i++) {
-    const side = i % 2 === 0 ? -1 : 1;
-    const lane = Math.floor(i / 2) % 2;      // hilera pegada al camino o detrás
-    const row = Math.floor(i / 4);
+  for (const [bx, bz, brot, humo] of SLOTS) {
+    const x = bx + (rng() - 0.5) * 1.6;
+    // la aldea se aparta al norte con la granja (historia 36)
+    const z = bz - VILLAGE_SHIFT + (rng() - 0.5) * 1.6;
+    const rot = brot + (rng() - 0.5) * 0.3;
     const spec = plan(rng);
     // material de brillo propio por casa: cada ventana late a su ritmo
     const glow = new THREE.MeshBasicMaterial({ color: PALETTE.pane });
     const built = buildCottage({ ...mats, glow }, spec);
-    const px = side * (roadHalf + 6.5 + lane * LANE_GAP + rng() * 2);
-    const pz = z - row * ROW_GAP - rng() * 3;
-    built.group.position.set(px, groundY(px, pz), pz);
-    built.group.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+    built.group.position.set(x, groundY(x, z), z);
+    built.group.rotation.y = rot;
     scene.add(built.group);
     lit.push({ glow, base: new THREE.Color(PALETTE.pane), phase: rng() * 6.28 });
+    if (humo) {
+      // la chimenea está en (chimneyX, chimneyTop, 0) local: se rota con la casa
+      const cx = x + built.chimneyX * Math.cos(rot);
+      const cz = z - built.chimneyX * Math.sin(rot);
+      smoke.add(cx, groundY(x, z) + built.chimneyTop, cz, CHIMNEY_RATE, () => true, CHIMNEY_PUFFS);
+    }
   }
 
-  for (let i = 0; i < 4; i++) {
-    const side = i % 2 === 0 ? -1 : 1;
+  for (const [x, sz, rot] of STREET_STALLS) {
+    const z = sz - VILLAGE_SHIFT;   // apartados al norte con la aldea
     const stall = marketStall(mats, rng);
-    const px = side * (roadHalf + 2.2);
-    const pz = z - i * 9 - 3;
-    stall.position.set(px, groundY(px, pz), pz);
+    stall.position.set(x, groundY(x, z), z);
+    stall.rotation.y = rot;
     scene.add(stall);
   }
 

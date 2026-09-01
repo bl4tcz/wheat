@@ -1,16 +1,26 @@
-/* Recorrido de bienvenida: enmarca cada parte del HUD y explica para qué es.
-   Sólo la primera vez, y con el juego en pausa. El campo target es el id del
-   elemento en index.html; si lo renombras, renómbralo también aquí (hay una
-   prueba que lo vigila). */
-export const TUTORIAL=[
-  {target:'chCoins',title:"Tu oro",
-   text:"Aquí ves cuánto oro tienes. Con oro compras máquinas y preparas tierra nueva. Lo que produces se vende solo: no tienes que llevarlo a ningún lado."},
-  {target:'crosshair',title:"Trabajar la tierra",
-   text:"Mira un cuadro de tierra y mantén el clic izquierdo. Según cómo esté, lo aras, siembras trigo o recoges el que ya está dorado. El dibujito del centro te dice qué va a pasar."},
-  {target:'boss',title:"Las entregas al Rey",
-   text:"Cada tanto el Rey te pide trigo. Aquí arriba ves cuánto llevas entregado y cuánto tiempo te queda. Si cumples te paga y te deja escoger una mejora; si no, se enoja."},
-  {target:'agewrap',title:"Tu vida y tu herencia",
-   text:"La barra son los años que te quedan: cuando se vacía, se acaba la partida. Debajo dice qué les vas a dejar a tus hijos, y mejora sola según juntas oro."},
-  {target:'catBtn',title:"El taller",
-   text:"Pulsa Tab para abrir el taller. Ahí compras máquinas que trabajan solas mientras tú descansas. Cada una te explica qué hace y dónde se pone."},
+/* Textos de la guía de bienvenida (historia 38). La guía es reactiva: cada
+   paso se cumple con un gesto real del jugador y la tira avanza sola. El orden
+   y las condiciones de avance viven en src/ui/coach.js; aquí sólo el texto.
+   Si renombras un id del HUD que la guía usa, hay una prueba que lo vigila. */
+
+/* La bienvenida, en pausa, antes de empezar a jugar. */
+export const WELCOME = {
+  title: 'Bienvenido, viejo',
+  text: 'Esta es tu granja. Vamos a montar tu primera línea que trabaja sola, paso a paso: sembrar, recoger, vender y dejar que una máquina y una cinta hagan el resto. Puedes saltarte la guía cuando quieras.',
+};
+
+/* Un paso por gesto, en el orden en que se aprenden. El texto dice qué hacer;
+   coach.js decide cuándo está cumplido. */
+export const COACH_STEPS = [
+  { id: 'sembrar', text: 'Mira la tierra ya arada del centro y mantén el clic izquierdo para sembrar trigo.' },
+  { id: 'recoger', text: 'Espera a que el trigo se dore y mantén el clic para recogerlo: lo llevas encima.' },
+  { id: 'vender', text: 'Acércate a la carreta y haz clic para vender. Repite sembrar, recoger y vender hasta juntar oro para tu primera máquina.' },
+  { id: 'cosechadora', text: 'Pulsa E, compra la Cosechadora a vapor y ponla sobre la tierra arada del centro: recogerá el trigo ella sola.' },
+  { id: 'cinta', text: 'Pulsa E, compra una Cinta y ponla clic a clic desde la salida de la cosechadora hasta la carreta. Gírala con la rueda. ¡El trigo viajará solo!' },
 ];
+
+/* El cierre de la guía, cuando el trigo llega solo a la carreta. */
+export const COACH_DONE = {
+  title: '¡Tu granja ya trabaja sola!',
+  text: 'El trigo llega solo a la carreta. A partir de aquí, tú mandas.',
+};
