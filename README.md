@@ -6,6 +6,9 @@
 
 ### [▶ Play it now in your browser](https://zingy-souffle-ec4a7e.netlify.app/)
 
+![Wheat title screen](docs/screenshot.png)
+
+
 No install, no account. Click, grab the mouse, start farming.
 
 [![Three.js r128](https://img.shields.io/badge/Three.js-r128-000000?logo=threedotjs&logoColor=white)](https://threejs.org/)
