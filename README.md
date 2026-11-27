@@ -90,7 +90,7 @@ The model didn't get to call anything "done" until the checks were green.
 Requirements: **Node.js 22+** and npm.
 
 ```bash
-git clone https://github.com/eynort/wheat.git
+git clone https://github.com/bl4tcz/wheat.git
 cd wheat
 npm install
 npm run dev        # opens http://localhost:5173
